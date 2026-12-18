@@ -81,7 +81,7 @@ USR <- 1800
 # Set the value for catch next year, this is used in SSModel.plot.median() after the model runs 
 # This value should be the interim TAC in the area.
 
-catch.next.year <- 154 #Interims were set Sept 29, 2026 (78t FB, 18t FSC and 58t calculated from the sharing formula forSPA1B)
+catch.next.year <- 78 #Interims were set Sept 29, 2026
  
 #required packages
 #library(SSModel)#v 1.0-3
@@ -478,10 +478,24 @@ prob.above.USR
 prob.above.LRP <- sum(B.dat.current.year > LRP)/length(B.dat.current.year)
 prob.above.LRP
 
+prob.below.LRP <- sum(B.dat.current.year < LRP)/length(B.dat.current.year)
+prob.below.LRP
+
+#Prob in cautious zone is P.above.LRP MINUS P.above.USR
+prob.in.cautious <- prob.above.LRP - prob.above.USR
+prob.in.cautious
+
+#total dist to check is Prob in Cautious + prob.above.USR + prob.below.LRP should equal 1 or very close to (i.e. 0.99999) thus below should be TRUE
+# IF NOT TRUE WE HAVE A PROBLEM!!!!! 
+(prob.in.cautious + prob.above.USR + prob.below.LRP) > 0.999999
+
+if((prob.in.cautious + prob.above.USR + prob.below.LRP) > 0.999999) print(paste("Great! Continue to save out the outputs")) 
+if((prob.in.cautious + prob.above.USR + prob.below.LRP) < 0.999999) print(paste("Hold up, something is not adding up. Check again!")) 
+
 #Save out key results and diagnostics -- use this workspace to source for .Rmd Update doc (Note can easily take 5 mins or so to save out)
 #Objects saved out: LRP, USR, catch.next.year, min.neff, Rhat, temp, summ.Spa1b, decision, decision.table,  prob.above.USR, prob.above.LRP
 tt <- Sys.time()
-save(LRP, USR, catch.next.year, min.neff, Rhat, temp, stats.output, summ.Spa1B, decision, decision.table,  prob.above.USR, prob.above.LRP,
+save(LRP, USR, catch.next.year, min.neff, Rhat, temp, stats.output, summ.Spa1B, decision, decision.table,  prob.above.USR, prob.above.LRP, prob.below.LRP, prob.in.cautious, 
      file=paste0(direct,"/",assessmentyear,"/Assessment/Data/Model/SPA",area,"/Model_results_and_diagnostics_",max(yrs),"_",area,".RData"))
 tt - Sys.time()
 

@@ -8,8 +8,8 @@ library(readr)
 #define:
 dir <- "Y:/Inshore/Assessment/BoF/"
 #dir <- "Y:/Inshore/BoF/"
-dir.area <-  "SPA6"#"SPA3" #"SPA4", "SPA6", "SPA1A", "SPA1B"
-file.area <- "spa6"#"spa3" #"spa4", "spa6", "spa1A", "spa1B"
+dir.area <-  "SPA1A"#"SPA3" #"SPA4", "SPA6", "SPA1A", "SPA1B"
+file.area <- "spa1a"#"spa3" #"spa4", "spa6", "spa1A", "spa1B"
 
 #year ranges
 if(dir.area == "SPA1A"){
@@ -131,6 +131,8 @@ sum.2026 <- sum.2026 %>%
   mutate(X = parse_number(X)) %>%
   arrange(X)
 sum.2026$X <- c((start.yr+1):(start.yr+nrow(sum.2026)))
+
+sum.2026 %>% arrange(X50.)
 
 #2025
 sum.2025 <- read.csv(paste0(dir, "2025/Assessment/Data/Model/",dir.area,"/",file.area,"ModelOutput.csv"), header=T)
@@ -416,3 +418,8 @@ ggplot(data = mod.sum, aes(x = X, y = X50., colour = Year, group = Year))+
   geom_point()+
   geom_line()+
   labs(x = "Year", y = "Median Mortality (m)")
+
+
+
+
+

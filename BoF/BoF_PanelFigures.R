@@ -265,7 +265,7 @@ e.m.plot <- ggplot() +
   geom_point(aes(x=Years[-1]-1, y=mu$median), col="black", size=1) +
   #styling
   scale_color_manual(name="",values=c("black"))+
-  labs(y = "Exploitation (proportional rate)", x = "") +
+  labs(y = "Exploitation (proportional)", x = "") +
   coord_cartesian(xlim=c(min(Years)-1, max(Years+2)), ylim=c(0,0.6))+
   scale_x_continuous(breaks=x_years[[area]]$breaks,
                      # (hello future modelers!) Need to adjust labels once we get to 2030. In 2030 add [,2030].
@@ -320,14 +320,17 @@ showtext_auto(TRUE)
 ## Panel 2 ####################################################################################################################
 ########## Natural Mortality ##################################################################################################
 m.ltm <- median(m.prop$median[-length(m.prop$median)])
+m.5ym <- mean(tail(m.prop$median,5))
+
 m.plot <- ggplot() +
   # nat mort (prop): m.prop
   geom_ribbon(aes(ymin=m.prop$`2.5%`,ymax=m.prop$`97.5%`,x=Years.ribbon), alpha=0.12,fill="black") +
   geom_hline(aes(yintercept=m.ltm,col="LTM"), lty="dashed", alpha=0.7)+ # RR
+  geom_segment(aes(x = max(Years)-4, xend = max(Years), y = m.5ym, yend = m.5ym, col="5 Year Average"), linetype="solid")+
   geom_line(aes(x=Years, y=m.prop$median), col="black", linewidth = 0.4) +
   geom_point(aes(x=Years, y=m.prop$median), col="black", size=1) +
   #styling
-  scale_color_manual(name="",values=c("grey20"))+
+  scale_color_manual(name="",values=c("blue","grey20"))+
   labs(y = "Natural mortality (proportional rate)", x = "") +
   coord_cartesian(xlim=c(min(Years)-1, max(Years+2)), ylim=c(0,1.0))+
   scale_x_continuous(breaks=x_years[[area]]$breaks,
@@ -336,7 +339,7 @@ m.plot <- ggplot() +
                      expand = c(0, 0), limits = c(0, NA)) +
   scale_y_continuous(expand = c(0, 0), limits = c(0, NA))+
   #annotate("text",x = Inf, y = Inf,label = "(C)",hjust = 1.5, vjust = 1.5, size = 5)+
-  theme(legend.position = c(0.15,0.925),
+  theme(legend.position = c(0.22,0.925),
         legend.background = element_blank(),
         legend.key.width = unit(0.7, "cm"),
         axis.title.x = element_blank(),

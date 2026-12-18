@@ -10,7 +10,7 @@ library(ggrepel)
 library(openxlsx)
 
 direct <- "Y:/Inshore/Assessment/BoF/"
-area <- "6" #"1A", "1B", "3", "4", "6"
+area <- "1A" #"1A", "1B", "3", "4", "6"
 year <- 2026 # year the script is being run (used in the file names)
 
 
@@ -47,10 +47,11 @@ if(area == "6"){
 
 #Run for individual areas --------
 
-# clapper numbers (model input) to natural mortality ------
+# clapper proportions (clapper numbers/total population over year (live+ dead) (model inputs)) to natural mortality ------
 
-scx.dead <- modfile %>% 
-  select(YearSurvey, clappers)
+scx.prop.dead.total.pop <- modfile %>% 
+  select(YearSurvey, clappers, N) %>% 
+  mutate(prop.total = clappers/(N+clappers))
 
 # Extract natural mort (inst)
 
@@ -62,22 +63,24 @@ m <- mod.sum[m.rows, ]
 m.prop <- m
 m.prop[2:8] <- signif(1-exp(-m.prop[2:8]),2)
 
-mort <- cbind(scx.dead, m.prop$median)
+mort <- cbind(scx.prop.dead.total.pop, m.prop$median)
 mort <- mort |> 
-  dplyr::rename("Nat_mort" = "m.prop$median")
+  dplyr::rename("Nat_mort" = "m.prop$median") #%>% 
+  #filter(YearSurvey != c(1989,1990,1991)) #IF SPA4
 
-clap.mort.plot <- ggplot(mort)+
-  geom_point(aes(x = clappers, y = Nat_mort))+
-  geom_smooth(aes(x = clappers, y = Nat_mort), method = glm, se = FALSE)+
-  geom_text_repel(aes(x = clappers, y = Nat_mort, label = YearSurvey), max.overlaps = 25)+
+clap.prop.total.pop.mort.plot <- ggplot(mort)+
+  geom_point(aes(x = prop.total, y = Nat_mort))+
+  geom_smooth(aes(x = prop.total, y = Nat_mort), method = glm, se = FALSE)+
+  geom_text_repel(aes(x = prop.total, y = Nat_mort, label = YearSurvey), max.overlaps = 25)+
   #coord_cartesian(xlim = xlim, ylim = ylim)+
-  xlab("Number of Clappers")+ ylab("Natural Mortality (proportional rate)")+
+  xlab("Proportion of Clappers from total population (live and dead)")+ ylab("Natural Mortality (proportional rate)")+
   labs(title = title)+
   theme_bw()+
   theme(plot.title = element_text(vjust = -15, hjust = 0.05))
-clap.mort.plot
+clap.prop.total.pop.mort.plot
 
-ggsave(filename=paste0(direct,year,"/Assessment/Figures/Exploratory_plots/NaturalMort_Clappers_SPA", area, "_",year,".png"), clap.mort.plot, dpi = 600, width = 6.5, height = 5.5)
+ggsave(filename=paste0(direct,year,"/Assessment/Figures/Exploratory_plots/NaturalMort_Clapper_proportion_total_pop_SPA", area, "_",year,".png"), clap.prop.total.pop.mort.plot, dpi = 600, width = 6.5, height = 5.5)
+
 
 #for SPA4 only
 #clap.mort.plot.4 <- ggplot(mort %>% filter(YearSurvey != c(1989,1990,1991)))+
@@ -95,7 +98,7 @@ ggsave(filename=paste0(direct,year,"/Assessment/Figures/Exploratory_plots/Natura
 
 
 mort.4.plot <- pivot_longer(mort, 
-                            cols = c("clappers", "Nat_mort"),
+                            cols = c("prop.total", "Nat_mort"),
                             #names_prefix = "X",
                             values_to = "value",
                             values_drop_na = FALSE)
@@ -111,7 +114,7 @@ clap.mort.plot.2 <- ggplot(data = mort.4.plot, aes (x = YearSurvey)) +
   facet_wrap(name~., dir = "v", scales = "free")
 clap.mort.plot.2
 
-ggsave(filename=paste0(direct,year,"/Assessment/Figures/Exploratory_plots/NaturalMort_Clappers_byyear_SPA", area,"_",year,".png"), clap.mort.plot.2, dpi = 600, width = 10.5, height = 5.5)
+ggsave(filename=paste0(direct,year,"/Assessment/Figures/Exploratory_plots/NaturalMort_Clapper_proportion_byyear_SPA", area,"_",year,".png"), clap.mort.plot.2, dpi = 600, width = 10.5, height = 5.5)
 
 # Commercial Biomass (input) vs Biomass (output) ------
 

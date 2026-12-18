@@ -107,6 +107,9 @@ bathy_sf <- st_read("/vsicurl/https://raw.githubusercontent.com/Mar-scal/GIS_lay
 Land <- st_read("/vsicurl/https://raw.githubusercontent.com/Mar-scal/GIS_layers/master/other_boundaries/Atl_region_land.shp") %>% 
   st_transform(crs = 32620) 
 
+clsr.area <- st_read("Y:/Inshore/Assessment/BoF/2025/Assessment/ArcProWorkspace/PreRecruitClosure_area_SPA1A_NAD83.shp") %>% st_transform(crs = 32620)
+st_crs(clsr.area)
+
 # -----------------------------Import SHF data (live and dead)--------------------------------------------
 
 ##.. LIVE ..##
@@ -425,7 +428,7 @@ mgmt_zone_styles <- list(
 #coordinates for each SPA
 coord_ranges = list(
   "BoF" = list(xlim = c(-66.50,-64.30), ylim = c(44.25,45.80)),
-  "spa1a" = list(xlim = c(-66.40,-64.70), ylim = c(44.37,45.30)),
+  "spa1a" = list(xlim = c(-66.40,-64.65), ylim = c(44.26,45.30)),
   "spa1b" = list(xlim = c(-66.20,-64.30), ylim = c(44.80,45.70)),
   "spa3"  = list(xlim = c(-66.82,-65.80), ylim = c(43.62,44.60)),
   "spa4"  = list(xlim = c(-66.20,-65.51), ylim = c(44.43,44.96)),
@@ -552,14 +555,17 @@ summary(Surv.sf$com)
 # ----BoF ALL (BF, SPA3, & SPA6) -----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
-  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Commercial \nbiomass \n(kg/Tow)", limits = c(0,35), breaks = c(0,5,10,20,30)) +# oob = scales::squish max(preds_idw2$prediction))) + 
+  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Commercial \nbiomass \n(kg/Tow)", limits = c(0,35), breaks = c(0,5,10,20,30)) +# oob = scales::squish max(preds_idw2$prediction))) +
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["Gen"]], Surv.sf, Land, scale_location = "tl", arrow_location = "tl", legend_position = legend_positions[["spa1"]]) +
+  
   coord_sf(xlim = coord_ranges[["BoFall"]]$xlim, ylim = coord_ranges[["BoFall"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "BoF Biomass (>= 80mm)"), 
     x = "Longitude", y = "Latitude")
 
 #save
 ggsave(filename = paste0(saveplot.dir,'ContPlot_BoFAll_ComBiomass',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_BoFAll_ComBiomass',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 
 # ----FULL BAY -----
 bathy + #Plot survey data and format figure.
@@ -577,6 +583,7 @@ ggsave(filename = paste0(saveplot.dir,'ContPlot_BF_ComBiomass',survey.year,'.png
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
   scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Commercial \nbiomass \n(kg/Tow)", limits = c(0,35), breaks = c(0,5,10,20,30)) +#max(preds_idw2$prediction))) + 
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "br", arrow_location = "br", legend_position = legend_positions[["spa1"]]) +
   coord_sf(xlim = coord_ranges[["spa1a"]]$xlim, ylim = coord_ranges[["spa1a"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "SPA1A Biomass (>= 80mm)"), 
@@ -584,6 +591,7 @@ bathy + #Plot survey data and format figure.
 
 #save
 ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1A_ComBiomass',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1A_ComBiomass',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 
 # ----SPA1B -----
 bathy + #Plot survey data and format figure.
@@ -600,7 +608,8 @@ ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1B_ComBiomass',survey.year,'.
 # ----SPA4 and 5 -----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
-  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Commercial \nbiomass \n(kg/Tow)", limits = c(0,35), breaks = c(0,5,10,20,30)) +#max(preds_idw2$prediction))) + 
+  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Commercial \nbiomass \n(kg/Tow)", limits = c(0,35), breaks = c(0,5,10,20,30)) +#max(preds_idw2$prediction))) +
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "br", arrow_location = "br", legend_position = legend_positions[["spa4"]]) +
   coord_sf(xlim = coord_ranges[["spa4"]]$xlim, ylim = coord_ranges[["spa4"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "SPA4 Biomass (>= 80mm)"), 
@@ -608,6 +617,8 @@ bathy + #Plot survey data and format figure.
 
 #save  
 ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA4_ComBiomass',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA4_ComBiomass',survey.year,'wtihClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+
 
 # ----SPA3 -----
 bathy + #Plot survey data and format figure.
@@ -788,7 +799,8 @@ ggsave(filename = paste0(saveplot.dir,'ContPlot_BF_MeatCount',survey.year,'.png'
 # ----SPA1A -----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
-  scale_fill_viridis_c(option = "B",  trans = "sqrt", name = "Meat count \n(per 500g)", limits = c(10,110), breaks = c(10,25,50,75,100)) +#max(preds_idw2$prediction))) + 
+  scale_fill_viridis_c(option = "B",  trans = "sqrt", name = "Meat count \n(per 500g)", limits = c(10,110), breaks = c(10,25,50,75,100)) +#max(preds_idw2$prediction))) +
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "br", arrow_location = "br", legend_position = legend_positions[["spa1"]]) +
   coord_sf(xlim = coord_ranges[["spa1a"]]$xlim, ylim = coord_ranges[["spa1a"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "SPA1A Meat Count"), 
@@ -796,6 +808,7 @@ bathy + #Plot survey data and format figure.
 
 #save
 ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1A_MeatCount',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1A_MeatCount',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 
 # ----SPA1B -----
 bathy + #Plot survey data and format figure.
@@ -812,7 +825,8 @@ ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1B_MeatCount',survey.year,'.p
 # ----SPA4 and 5 -----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
-  scale_fill_viridis_c(option = "B",  trans = "sqrt", name = "Meat count \n(per 500g)", limits = c(10,110), breaks = c(10,25,50,75,100)) +#max(preds_idw2$prediction))) + 
+  scale_fill_viridis_c(option = "B",  trans = "sqrt", name = "Meat count \n(per 500g)", limits = c(10,110), breaks = c(10,25,50,75,100)) +#max(preds_idw2$prediction))) +
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "br", arrow_location = "br", legend_position = legend_positions[["spa4"]]) +
   coord_sf(xlim = coord_ranges[["spa4"]]$xlim, ylim = coord_ranges[["spa4"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "SPA4 Meat Count"), 
@@ -820,7 +834,7 @@ bathy + #Plot survey data and format figure.
 
 #save  
 ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA4_MeatCount',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
-
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA4_MeatCount',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 # ----SPA3 -----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
@@ -961,6 +975,21 @@ preds_idw2$prediction <- exp(preds_idw2$var1.pred)
 summary(preds_idw2$prediction)
 summary(Surv.sf$prop.dead.com)
 
+# ----BoF ALL (BF, SPA3, & SPA6) -----
+bathy + #Plot survey data and format figure.
+  geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
+  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Commercial \nclappers \n(proportion)", limits = c(0,1)) +# oob = scales::squish max(preds_idw2$prediction))) +
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
+  p(mgmt_zone = mgmt_zone_styles[["Gen"]], Surv.sf, Land, scale_location = "tl", arrow_location = "tl", legend_position = legend_positions[["spa1"]]) +
+  
+  coord_sf(xlim = coord_ranges[["BoFall"]]$xlim, ylim = coord_ranges[["BoFall"]]$ylim, expand = FALSE) +
+  labs(#title = paste(survey.year, "", "BoF Biomass (>= 80mm)"), 
+    x = "Longitude", y = "Latitude")
+
+#save
+ggsave(filename = paste0(saveplot.dir,'ContPlot_BoFAll_ComClapper_Proportion',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_BoFAll_ComBiomass',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+
 # ----FULL BAY -----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
@@ -1061,6 +1090,7 @@ summary(Surv.sf$rec)
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
   scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Recruit \nabundance \n(N/Tow)", limits = c(0,max(preds_idw2$prediction))) + 
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "tl", arrow_location = "tl", legend_position = legend_positions[["spa1"]]) +
   coord_sf(xlim = coord_ranges[["BoF"]]$xlim, ylim = coord_ranges[["BoF"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "BoF Density (65-79mm)"), 
@@ -1068,11 +1098,13 @@ bathy + #Plot survey data and format figure.
 
 #save
 ggsave(filename = paste0(saveplot.dir,'ContPlot_BF_RecDensity',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_BF_RecDensity',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 
 # ----SPA1A -----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
   scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Recruit \nabundance \n(N/Tow)", limits = c(0,max(preds_idw2$prediction))) + 
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "br", arrow_location = "br", legend_position = legend_positions[["spa1"]]) +
   coord_sf(xlim = coord_ranges[["spa1a"]]$xlim, ylim = coord_ranges[["spa1a"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "SPA1A Density (65-79mm)"), 
@@ -1080,6 +1112,8 @@ bathy + #Plot survey data and format figure.
 
 #save
 ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1A_RecDensity',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1A_RecDensity',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+
 
 # ----SPA1B -----
 bathy + #Plot survey data and format figure.
@@ -1097,6 +1131,7 @@ ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1B_RecDensity',survey.year,'.
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
   scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Recruit \nabundance \n(N/Tow)", limits = c(0,max(preds_idw2$prediction))) + 
+ #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "br", arrow_location = "br", legend_position = legend_positions[["spa4"]]) +
   coord_sf(xlim = coord_ranges[["spa4"]]$xlim, ylim = coord_ranges[["spa4"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "SPA4 Density (65-79mm)"), 
@@ -1104,6 +1139,7 @@ bathy + #Plot survey data and format figure.
 
 #save  
 ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA4_RecDensity',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA4_RecDensity',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 
 # ----SPA3 -----
 bathy + #Plot survey data and format figure.
@@ -1155,6 +1191,7 @@ summary(Surv.sf$rec)
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
   scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Recruit \nbiomass \n(kg/Tow)", limits = c(0,0.8), breaks = c(0, 0.2, 0.4, 0.6, 0.8)) + #max(preds_idw2$prediction)
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["Gen"]], Surv.sf, Land, scale_location = "tl", arrow_location = "tl", legend_position = legend_positions[["spa1"]]) +
   coord_sf(xlim = coord_ranges[["BoFall"]]$xlim, ylim = coord_ranges[["BoFall"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "BoF Biomass (65-79mm)"), 
@@ -1162,6 +1199,7 @@ bathy + #Plot survey data and format figure.
 
 #save
 ggsave(filename = paste0(saveplot.dir,'ContPlot_BoFAll_RecBiomass',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_BoFAll_RecBiomass',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 
 # ----FULL BAY -----
 bathy + #Plot survey data and format figure.
@@ -1179,6 +1217,7 @@ ggsave(filename = paste0(saveplot.dir,'ContPlot_BF_RecBiomass',survey.year,'.png
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
   scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Recruit \nbiomass \n(kg/Tow)", limits = c(0,0.8), breaks = c(0, 0.2, 0.4, 0.6, 0.8)) + 
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "br", arrow_location = "br", legend_position = legend_positions[["spa1"]]) +
   coord_sf(xlim = coord_ranges[["spa1a"]]$xlim, ylim = coord_ranges[["spa1a"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "SPA1A Biomass (65-79mm)"), 
@@ -1186,6 +1225,8 @@ bathy + #Plot survey data and format figure.
 
 #save
 ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1A_RecBiomass',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1A_RecBiomass',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+
 
 # ----SPA1B -----
 bathy + #Plot survey data and format figure.
@@ -1203,6 +1244,7 @@ ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1B_RecBiomass',survey.year,'.
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
   scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Recruit \nbiomass \n(kg/Tow)", limits = c(0,0.8), breaks = c(0, 0.2, 0.4, 0.6, 0.8)) + 
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "br", arrow_location = "br", legend_position = legend_positions[["spa4"]]) +
   coord_sf(xlim = coord_ranges[["spa4"]]$xlim, ylim = coord_ranges[["spa4"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "SPA4 Biomass (65-79mm)"), 
@@ -1210,6 +1252,7 @@ bathy + #Plot survey data and format figure.
 
 #save  
 ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA4_RecBiomass',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA4_RecBiomass',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 
 # ----SPA3 -----
 bathy + #Plot survey data and format figure.
@@ -1451,6 +1494,7 @@ summary(Surv.sf$pre)
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
   scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Pre-Recruit \nabundance \n(N/Tow)", limits = c(0,125), breaks = c(0,25,50,100),oob = scales::squish) + #max(preds_idw2$prediction)
+ # geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["Gen"]], Surv.sf, Land, scale_location = "tl", arrow_location = "tl", legend_position = legend_positions[["spa1"]]) +
   coord_sf(xlim = coord_ranges[["BoFall"]]$xlim, ylim = coord_ranges[["BoFall"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "BoF Density (< 65mm)"), 
@@ -1458,6 +1502,7 @@ bathy + #Plot survey data and format figure.
 
 #save
 ggsave(filename = paste0(saveplot.dir,'ContPlot_BoFAll_PreDensity',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_BoFAll_PreDensity',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 
 # ----FULL BAY -----
 bathy + #Plot survey data and format figure.
@@ -1474,7 +1519,8 @@ ggsave(filename = paste0(saveplot.dir,'ContPlot_BF_PreDensity',survey.year,'.png
 # ----SPA1A -----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
-  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Pre-Recruit \nabundance \n(N/Tow)", limits = c(0,125), breaks = c(0,25,50,100),oob = scales::squish) + 
+  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Pre-Recruit \nabundance \n(N/Tow)", limits = c(0,125), breaks = c(0,25,50,100),oob = scales::squish) +
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "br", arrow_location = "br", legend_position = legend_positions[["spa1"]]) +
   coord_sf(xlim = coord_ranges[["spa1a"]]$xlim, ylim = coord_ranges[["spa1a"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "SPA1A Density (< 65mm)"), 
@@ -1482,6 +1528,7 @@ bathy + #Plot survey data and format figure.
 
 #save
 ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1A_PreDensity',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1A_PreDensity',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 
 # ----SPA1B -----
 bathy + #Plot survey data and format figure.
@@ -1499,6 +1546,7 @@ ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA1B_PreDensity',survey.year,'.
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
   scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Pre-Recruit \nabundance \n(N/Tow)", limits = c(0,125), breaks = c(0,25,50,100),oob = scales::squish) + 
+  #geom_sf(data = clsr.area, colour = "red", size = 0.8, fill = NA)+
   p(mgmt_zone = mgmt_zone_styles[["BoF"]], Surv.sf, Land, scale_location = "br", arrow_location = "br", legend_position = legend_positions[["spa4"]]) +
   coord_sf(xlim = coord_ranges[["spa4"]]$xlim, ylim = coord_ranges[["spa4"]]$ylim, expand = FALSE) +
   labs(#title = paste(survey.year, "", "SPA4 Density (< 65mm)"), 
@@ -1506,6 +1554,7 @@ bathy + #Plot survey data and format figure.
 
 #save  
 ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA4_PreDensity',survey.year,'.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+#ggsave(filename = paste0(saveplot.dir,'ContPlot_SPA4_PreDensity',survey.year,'_withClosure_zone.png'), plot = last_plot(), scale = 2.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
 
 # ----SPA3 -----
 bathy + #Plot survey data and format figure.
