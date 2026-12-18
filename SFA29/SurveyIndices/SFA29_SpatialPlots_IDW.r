@@ -11,6 +11,13 @@
 
 # Spatial figures of commercial, recruit and pre-recruit scallop sizes of Survey Density, Survey Biomass, Condition, Meat count and Clappers for SFA29.
 
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!#
+##### !!!!! CHECK THE LIMITS ON THE LEGEND SCALE! THESE MAY NEED TO BE ADJUSTED TO SHOW FULL VALUES IN TOWS !!!!! #####
+## SOME ARE CUSTOMIZED TO MATCH PREVIOUS YEARS SCALES, SO THESE NEED TO BE CHECKED EVERY YEAR THIS SCRIPT IS RUN ######
+#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!#
+
+
+
 options(stringsAsFactors = FALSE)
 
 # required packages
@@ -46,9 +53,9 @@ require(ggspatial)
 #uid <- un.englishg
 #pwd <- pw.englishg
 
-survey.year <- 2025  #This is the last survey year 
-assessmentyear <- 2026 #year in which you are providing advice for - (e.g. 2017 survey is 2018 assessment) - Save to folder year
-cruise <- "'SFA292025'"
+survey.year <- 2026  #This is the last survey year 
+assessmentyear <- 2027 #year in which you are providing advice for - (e.g. 2017 survey is 2018 assessment) - Save to folder year
+cruise <- "'SFA292026'"
 
 #for multiple cruises:
 #cruise <- c('SFA292018','SFA292019') 
@@ -90,22 +97,13 @@ for(fun in funcs)
 
 #### Import Mar-scal shapefiles
 
-# Find where tempfiles are stored
-temp <- tempfile()
-# Download this to the temp directory
-download.file("https://raw.githubusercontent.com/Mar-scal/GIS_layers/master/inshore_boundaries/Inshore_Spatial_Layers_Mar2025.zip", temp)
-# Figure out what this file was saved as
-temp2 <- tempfile()
-# Unzip it
-unzip(zipfile=temp, exdir=temp2)
-
 # Now read in the shapefiles
-mgmt.zones.detailed <- st_read(paste0(temp2, "/Inshore_Spatial_Layers_Mar2025/Scallop_Strata.shp")) %>% 
+mgmt.zones.detailed <- st_read("/vsicurl/https://raw.githubusercontent.com/Mar-scal/GIS_layers/master/inshore_boundaries/inshore_survey_strata/Scallop_Strata.shp") %>% 
   filter(Scal_Area == "SFA29W")
 
-bathy_sf <- st_read(paste0(temp2,"/Inshore_Spatial_Layers_Mar2025/bathymetry_15m.shp")) 
+bathy_sf <- st_read("/vsicurl/https://raw.githubusercontent.com/Mar-scal/GIS_layers/master/bathymetry/bathymetry_15m.shp") 
 
-Land <- st_read(paste0(temp2,"/Inshore_Spatial_Layers_Mar2025/Atl_region_land.shp")) %>% 
+Land <- st_read(paste0("/vsicurl/https://raw.githubusercontent.com/Mar-scal/GIS_layers/master/other_boundaries/Atl_region_land.shp")) %>% 
   st_transform(crs = 32620) 
 
 	# -----------------------------Import SHF data (live and dead)--------------------------------------------
@@ -451,10 +449,14 @@ preds_idw2$prediction <- exp(preds_idw2$var1.pred)
 summary(preds_idw2$prediction)
 summary(Surv.sf$Condition)
 
+min(preds_idw2$prediction)
+max(preds_idw2$prediction)
+
 ##### CONDITION (ENGLISH) ----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
-  scale_fill_viridis_c(option = "G", direction = -1,  trans = "sqrt", name = "Condition (g)", limits = c(6,13), breaks = c(6, 8,10,12)) + 
+  scale_fill_viridis_c(option = "H", begin = 0.5, end = 1, trans = "sqrt", name = "Condition (g)", limits = c(8,13), oob = scales::squish)+
+  #scale_fill_viridis_c(option = "G", direction = -1,  trans = "sqrt", name = "Condition (g)", limits = c(6,13), breaks = c(6, 8,10,12)) + 
   p(mgmt_zone, Surv.sf, Land) +
   coord_sf(xlim = c(-66.50,-65.45), ylim = c(43.10,43.80), expand = FALSE)+
   labs(#title = paste(survey.year, "", "SFA29W Condition"), 
@@ -495,10 +497,13 @@ preds_idw2$prediction <- exp(preds_idw2$var1.pred)
 summary(preds_idw2$prediction)
 summary(Surv.sf$meat.count)
 
+min(preds_idw2$prediction)
+max(preds_idw2$prediction)
+
 ##### MEAT COUNT (ENGLISH) ----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
-  scale_fill_viridis_c(option = "B",  trans = "sqrt", name = "Meat count \n(per 500g)", limits = c(10,35), oob = scales::squish) + 
+  scale_fill_viridis_c(option = "B",  trans = "sqrt", name = "Meat count \n(per 500g)", limits = c(10,45), oob = scales::squish) + 
   p(mgmt_zone, Surv.sf, Land) +
   coord_sf(xlim = c(-66.50,-65.45), ylim = c(43.10,43.80), expand = FALSE)+
   labs(#title = paste(survey.year, "", "SFA29W Meat Count"), 
@@ -628,6 +633,9 @@ preds_idw2$prediction <- exp(preds_idw2$var1.pred)
 summary(preds_idw2$prediction)
 summary(Surv.sf$rec)
 
+min(preds_idw2$prediction)
+max(preds_idw2$prediction)
+
 ##### DENSITY (ENGLISH) ----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
@@ -716,10 +724,13 @@ preds_idw2$prediction <- exp(preds_idw2$var1.pred)
 summary(preds_idw2$prediction)
 summary(Surv.sf$rec)
 
+min(preds_idw2$prediction)
+max(preds_idw2$prediction)
+
 ##### CLAPPERS (ENGLISH) ----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
-  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Recruit \nclappers \n(N/Tow)", breaks = c(0,1), limits = c(0,1)) + 
+  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Recruit \nclappers \n(N/Tow)", limits = c(0,max(preds_idw2$prediction))) + 
   p(mgmt_zone, Surv.sf, Land) +
   coord_sf(xlim = c(-66.50,-65.45), ylim = c(43.10,43.80), expand = FALSE)+
   labs(#title = paste(survey.year, "", "SFA29W Clappers (65-79mm)"), 
@@ -809,7 +820,7 @@ summary(Surv.sf$pre)
 ##### DENSITY (ENGLISH) ----
 bathy + #Plot survey data and format figure.
   geom_sf(data = preds_idw2, aes(fill = prediction),  colour = NA) + 
-  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Pre-recruit \nabundance \n(N/Tow)", limits = c(0,1200), breaks = c(0,300,600,900,1200)) + 
+  scale_fill_viridis_c(option = "H",  trans = "sqrt", name = "Pre-recruit \nabundance \n(N/Tow)", limits = c(0,max(preds_idw2$prediction))) + #limits = c(0,1200), breaks = c(0,300,600,900,1200)) + 
   p(mgmt_zone, Surv.sf, Land) +
   coord_sf(xlim = c(-66.50,-65.45), ylim = c(43.10,43.80), expand = FALSE)+
   labs(#title = paste(survey.year, "", "SFA29W Density (65-79mm)"), 
