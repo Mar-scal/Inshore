@@ -6,6 +6,10 @@
 ###
 ###
 ###   Rehauled July 2020 J.Sameoto
+
+
+# !!!! NOTE: RUN THIS SCRIPT BEFORE RUNNING THE CLAPPER INDICES SCRIPT !!!!!
+
 ###........................................###
 
 options(stringsAsFactors = FALSE)

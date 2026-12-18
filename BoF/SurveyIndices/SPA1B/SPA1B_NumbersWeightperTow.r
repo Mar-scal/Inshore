@@ -5,6 +5,9 @@
 ###    Population numbers and biomass
 ###
 ###   Rehauled July 2021J.Sameoto
+
+# !!!! NOTE: RUN THIS SCRIPT BEFORE RUNNING THE CLAPPER INDICES SCRIPT !!!!!
+
 ###........................................###
 
 options(stringsAsFactors = FALSE)
@@ -3443,7 +3446,7 @@ Out.wt.spr.est[Out.wt.spr.est$Year==2013,c(2:3)] <- c(K$Yspr, K$var.Yspr.correct
 #    liveweight2014$TOW_NO[liveweight2014$STRATA_ID==49],apply(liveweight2014[liveweight2014$STRATA_ID==49,29:52],1,sum),
 #     crossref.BoF.2014[crossref.BoF.2014$STRATA_ID==49,c("TOW_NO_REF","TOW_NO")])
 #K<-summary (OUTcommcf6, summary (OUTcommcf5,summary (OUTcommcf4, summary (OUTcommcf3,summary (OUTcommcf2)))))  #
-#Out.wt.spr.est[Out.wt.spr.est$Year==2014,c(2:3)] <- c(941.75222, 1879785.07)# only two tows; use simple mean
+Out.wt.spr.est[Out.wt.spr.est$Year==2014,c(2:3)] <- c(941.75222, 1879785.07)# only two tows; use simple mean
 
 #2014/2015
 OUTcommcf7<-spr(liveweight2014$TOW_NO[liveweight2014$STRATA_ID==49],apply(liveweight2014[liveweight2014$STRATA_ID==49,26:52],1,sum),
@@ -3453,12 +3456,16 @@ K<-summary (OUTcommcf7)  #434.21828
 Out.wt.spr.est[Out.wt.spr.est$Year==2015,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
 
 #2015/2016
-OUTcommcf8<-spr(liveweight2015$TOW_NO[liveweight2015$STRATA_ID==49],apply(liveweight2015[liveweight2015$STRATA_ID==49,26:52],1,sum),              liveweight2016$TOW_NO[liveweight2016$STRATA_ID==49],apply(liveweight2016[liveweight2016$STRATA_ID==49,29:52],1,sum),              crossref.BoF.2016[crossref.BoF.2016$STRATA_ID==49,c("TOW_NO_REF","TOW_NO")])
+OUTcommcf8<-spr(liveweight2015$TOW_NO[liveweight2015$STRATA_ID==49],apply(liveweight2015[liveweight2015$STRATA_ID==49,26:52],1,sum),
+    liveweight2016$TOW_NO[liveweight2016$STRATA_ID==49],apply(liveweight2016[liveweight2016$STRATA_ID==49,29:52],1,sum), 
+    crossref.BoF.2016[crossref.BoF.2016$STRATA_ID==49,c("TOW_NO_REF","TOW_NO")])
 K<-summary (OUTcommcf8, summary (OUTcommcf7))  #333.80402
 Out.wt.spr.est[Out.wt.spr.est$Year==2016,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
 
 #2016/2017
-OUTcommcf9<-spr(liveweight2016$TOW_NO[liveweight2016$STRATA_ID==49],apply(liveweight2016[liveweight2016$STRATA_ID==49,26:52],1,sum),              liveweight2017$TOW_NO[liveweight2017$STRATA_ID==49],apply(liveweight2017[liveweight2017$STRATA_ID==49,29:52],1,sum),              crossref.BoF.2017[crossref.BoF.2017$STRATA_ID==49,c("TOW_NO_REF","TOW_NO")])
+OUTcommcf9<-spr(liveweight2016$TOW_NO[liveweight2016$STRATA_ID==49],apply(liveweight2016[liveweight2016$STRATA_ID==49,26:52],1,sum),
+        liveweight2017$TOW_NO[liveweight2017$STRATA_ID==49],apply(liveweight2017[liveweight2017$STRATA_ID==49,29:52],1,sum),
+        crossref.BoF.2017[crossref.BoF.2017$STRATA_ID==49,c("TOW_NO_REF","TOW_NO")])
 K<-summary (OUTcommcf9,summary (OUTcommcf8, summary (OUTcommcf7)))  #413.06056
 Out.wt.spr.est[Out.wt.spr.est$Year==2017,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
 
@@ -3528,6 +3535,8 @@ Out.wt.spr.est$NH <- 56009.89
 Out.wt.spr.est$Area <- "Out"
 Out.wt.spr.est$Age <- "Commercial"
 names(Out.wt.spr.est) <- c("Year", "Mean.wt", "var.y", "method", "NH", "Area", "Age")
+
+
 
 #Note since can't get SPR for 2021 - go with simple mean 
 replace.spr <- c(2021)

@@ -7,6 +7,9 @@
 ###.............................###
 
 #NOTES:
+
+# !!!! NOTE: RUN THIS SCRIPT BEFORE RUNNING THE CLAPPER INDICES SCRIPT !!!!!
+
 #2005 data in BF cruise data
 #6A - SPR design started in 6A officially in 2007 (CSAS Res Doc: 2008/002)
 # Tows from 2006 SPA 6B SPR design were reassigned to 'new' strata areas including 6A during the 2008 SCALLSUR restratification and cleanup. Some are now in 6A but are not used for the mean estimates.
