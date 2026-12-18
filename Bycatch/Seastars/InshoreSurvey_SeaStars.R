@@ -122,3 +122,51 @@ sstar.spatial <- ggplot() + #Plot survey data and format figure.
         panel.border = element_rect(colour = "black", fill=NA, linewidth=1))
 
 ggsave(plot = sstar.spatial, "Y:/Inshore/Assessment/BoF/2026/Assessment/Figures/Asterias_sp_presence.png", scale = 3.5, width = 8, height = 8, dpi = 300, units = "cm", limitsize = TRUE)
+
+
+
+### Scallop Numbers in these tows:
+
+#Db Query:
+quer2 <- paste(
+  "SELECT * 			                ",
+  "FROM scallsur.scliveres s			",
+  " LEFT JOIN                          ",
+  " 	(SELECT tow_date, cruise, tow_no     ",
+  "	 FROM SCALLSUR.sctows) t             ",
+  "on (s.cruise = t.cruise and s.tow_no = t.tow_no)",
+  "where strata_id in (1,  2 , 3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 30, 31, 32, 35, 37, 38, 39, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56)    ",
+  sep=""
+)
+
+
+#If ROracle: 
+ScallopSurv <- dbGetQuery(chan, quer2)
+ScallopSurv  <- ScallopSurv[,1:51]
+
+#...SETTING UP DATA...#
+#create year, lat (DD), lon (DD), tow, tot (standardized to #/m^2), ID (cruise.tow#), and commercial, recruit and prerecruit data columns
+ScallopSurv <- ScallopSurv %>% 
+  mutate(year = year(TOW_DATE)) %>%  #Formats TOW_DATE as date
+  mutate(lat = convert.dd.dddd(START_LAT)) %>% #Convert to DD
+  mutate(lon = convert.dd.dddd(START_LONG)) %>% #Convert to DD 
+  dplyr::rename(tow = TOW_NO) %>%  #Rename column TOW_NO to tow - required for one of the mapping functions.
+  mutate(tot = dplyr::select(., BIN_ID_0:BIN_ID_195) %>% rowSums(na.rm = TRUE)/4267.2) %>% #standardize number per tow to numbers per m^2
+  unite(ID, c("CRUISE", "tow"), sep = ".", remove = FALSE) %>%  #Creates ID column with cruise and tow number
+  mutate(com = dplyr::select(., BIN_ID_80:BIN_ID_195) %>% rowSums(na.rm = TRUE) %>% round(0)) %>% # Commercial scallop - BIN_ID_80:BIN_ID_195
+  mutate(rec = dplyr::select(., BIN_ID_65:BIN_ID_75) %>% rowSums(na.rm = TRUE) %>% round(0)) %>% # Recruit scallop - BIN_ID_65:BIN_ID_75
+  mutate(pre = dplyr::select(., BIN_ID_0:BIN_ID_60) %>% rowSums(na.rm = TRUE) %>% round(0))# Pre-recruit scallop - BIN_ID_0:BIN_ID_60
+
+table(ScallopSurv$year)
+summary(ScallopSurv) #check data
+
+ScallopSurv.with.seastars <- ScallopSurv %>% 
+  filter(CRUISE == "BF2026") %>% 
+  filter(tow %in% c(43, 44, 56))
+
+ScallopSurv.with.seastars 
+
+#com rec pre
+#200   0   0
+#180   0   0
+#278   0   0
