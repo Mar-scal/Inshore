@@ -142,7 +142,7 @@ CreateExcelModelFile(direct = direct,
 
 # Let's be consistent with our MCMC year over year unless there is a need to change it...
 niter = 400000 # default = 100000
-nchains = 8    # default =33
+nchains = 6    # default =3
 nburnin = 200000  # default = 50000
 nthin = 10       # default = 10
 
@@ -190,7 +190,7 @@ SPA3.inits <- function(NY)
 }
 
 # ---- Run the model ----
-Spa3.model <- SSModel(SPA3.dat,BoFSPA4.priors,SPA3.inits(NY),model.file=BoFmodel,Years=yrs, parms = parm, nchains=8,niter=400000,nburnin=200000,nthin=10)#,debug=T
+Spa3.model <- SSModel(SPA3.dat,BoFSPA4.priors,SPA3.inits(NY),model.file=BoFmodel,Years=yrs, parms = parm, nchains=6,niter=400000,nburnin=200000,nthin=10)#,debug=T
 
 
 #Spa3.model <- SSModel(SPA3.dat,BoFSPA4.priors,SPA3.inits(NY),model.file=BoFmodel,Years=yrs, parms = parm, nchains=nchains,niter=niter,nburnin=nburnin,nthin=nthin,debug=T)
@@ -493,14 +493,17 @@ prob.below.LRP
 prob.in.cautious <- prob.above.LRP - prob.above.USR
 prob.in.cautious
 
-#total dist to check is Prob in Cautious + prob.above.USR + prob.below.LRP should equal 1 thus below should be TRUE
+#total dist to check is Prob in Cautious + prob.above.USR + prob.below.LRP should equal 1 or very close to (i.e. 0.99999) thus below should be TRUE
 # IF NOT TRUE WE HAVE A PROBLEM!!!!! 
- 1 == (prob.in.cautious + prob.above.USR + prob.below.LRP) 
+(prob.in.cautious + prob.above.USR + prob.below.LRP) > 0.999999
+
+if((prob.in.cautious + prob.above.USR + prob.below.LRP) > 0.999999) print(paste("Great! Continue to save out the outputs")) 
+if((prob.in.cautious + prob.above.USR + prob.below.LRP) < 0.999999) print(paste("Hold up, something is not adding up. Check again!")) 
 
 #Save out key results and diagnostics -- use this workspace to source for .Rmd Update doc (Note can easily take 5 mins or so to save out)
 #Objects saved out: LRP, USR, catch.next.year, min.neff, Rhat, temp, summ.Spa1A, decision, decision.table,  prob.above.USR, prob.above.LRP
 tt <- Sys.time()
-save(LRP, USR, catch.next.year, min.neff, Rhat, temp, stats.output, summ.Spa3, decision, decision.table,  prob.above.USR, prob.above.LRP,
+save(LRP, USR, catch.next.year, min.neff, Rhat, temp, stats.output, summ.Spa3, decision, decision.table,  prob.above.USR, prob.above.LRP, prob.below.LRP, prob.in.cautious,
      file=paste0(direct,"/",assessmentyear,"/Assessment/Data/Model/SPA",area,"/Model_results_and_diagnostics_",max(yrs),"_",area,".RData"))
 tt - Sys.time()
 

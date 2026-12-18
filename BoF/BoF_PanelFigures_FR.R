@@ -33,9 +33,9 @@ source("Y:/Inshore/Assessment/BoF/Assessment_fns/convert.dd.dddd.r")
 cred.lim = 0.05
 # there's a lot of 'year' objects... maintaining them for compatability with old codes
 # (THEY SHOULD ALWAYS BE THE SAME YEAR)
-year <- 2025 # similar to fishing/assessment year but used in setting up directories - could be swapped out at some point,
-fishingyear <- 2025 # most recent year of commercial fishing data to be used (e.g. if fishing season is 2019/2020, use 2020)
-assessmentyear <- 2025 # year of model data to use
+year <- 2026 # similar to fishing/assessment year but used in setting up directories - could be swapped out at some point,
+fishingyear <- 2026 # most recent year of commercial fishing data to be used (e.g. if fishing season is 2019/2020, use 2020)
+assessmentyear <- 2026 # year of model data to use
 
 # Sources
 direct <- paste0("Y:/Inshore/Assessment/BoF/")
@@ -249,7 +249,7 @@ e.m.plot <- ggplot() +
   geom_point(aes(x=Years[-1]-1, y=mu$median), col="black", size=1) +
   #styling
   scale_color_manual(name="",values=c("black"))+
-  labs(y = "Exploitation (taux proportionnel)", x = "") +
+  labs(y = "Exploitation (proportionnel)", x = "") +
   coord_cartesian(xlim=c(min(Years)-1, max(Years+2)), ylim=c(0,0.6))+
   scale_x_continuous(breaks=x_years[[area]]$breaks,
                      # (hello future modelers!) Need to adjust labels once we get to 2030. In 2030 add [,2030].

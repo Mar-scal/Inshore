@@ -95,45 +95,52 @@ years <- 1984:surveyyear
 X <- length(years)
 
 #Pre-Recruit no/tow and population
-SPA1A.2to8.PreRec <- data.frame(Year=years, Mean.nums=rep(NA,X), Pop=rep(NA,X) ,method=rep("PED",X), Area=rep("2to8", X), Age=rep("Pre-Recruit", X))
+SPA1A.2to8.PreRec <- data.frame(Year=years, Mean.nums=rep(NA,X), var.y=rep(NA,X) ,method=rep("simple",X), NH=rep(51945, X), Area=rep("2to8", X), Age=rep("Pre-Recruit", X))
 for(i in 1:length(SPA1A.2to8.PreRec$Year)){
-  if (years[i] != 2020) { 
-temp.data<-livefreq[livefreq$YEAR==1983+i,]
-SPA1A.2to8.PreRec[i,2]<-summary(PEDstrata(temp.data, strata.SPA1A.2to8.new, "STRATA_ID",catch=apply(temp.data[,11:23],1,sum),
-Subset=temp.data$TOW_TYPE_ID==1))$yst
-SPA1A.2to8.PreRec[i,3]<-summary(PEDstrata(temp.data, strata.SPA1A.2to8.new, "STRATA_ID",catch=apply(temp.data[,11:23],1,sum),                                              Subset=temp.data$TOW_TYPE_ID==1))$Yst
-}}
+  temp.data <- livefreq[livefreq$YEAR==1980+i,]
+  
+  SPA1A.2to8.PreRec[i,2] <- mean(apply(temp.data[temp.data$STRATA_ID %in%c(6,7) & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
+  SPA1A.2to8.PreRec[i,3] <- var(apply(temp.data[temp.data$STRATA_ID%in%c(6,7) & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
+}
 SPA1A.2to8.PreRec
 
-#in 2020 had no survey to linear interpolation 
-approx(SPA1A.2to8.PreRec$Year, SPA1A.2to8.PreRec$Mean.nums, xout=2020) #  4.5221 Mean numbers 
-SPA1A.2to8.PreRec[SPA1A.2to8.PreRec$Year==2020,"Mean.nums"] <- 4.5221
-SPA1A.2to8.PreRec[SPA1A.2to8.PreRec$Year==2020,"Pop"] <- SPA1A.2to8.PreRec[SPA1A.2to8.PreRec$Year==2020,"Mean.nums"]*51945 #calculate population number from interpolated no/tow; MUST CONFIRM THIS NUMBER IS RIGHT - Bumping by sum(strata.SPA1A.2to8.new$NH); check by seeing if matchs: 
-SPA1A.2to8.PreRec$Pop/SPA1A.2to8.PreRec$Mean.nums
-#Yes is 51945
+#in 2020 had no survey to linear interpolation from SPR estimate (note very different result from simple estimate)
+approx(SPA1A.2to8.PreRec$Year, SPA1A.2to8.PreRec$Mean.nums, xout=2020) # 10.59091
+SPA1A.2to8.PreRec[SPA1A.2to8.PreRec$Year==2020,c("Mean.nums","var.y")] <- c(10.59091, 59.640182) #assume var from 2019
+
+#calculate CV and Pop. estimate
+SPA1A.2to8.PreRec$sd <- sqrt(SPA1A.2to8.PreRec$var.y)
+SPA1A.2to8.PreRec$Pop <- SPA1A.2to8.PreRec$Mean.nums*SPA1A.2to8.PreRec$NH
+
+SPA1A.2to8.Numbers <- SPA1A.2to8.PreRec
+
 
 ###
-# ---- 8 to 16 mile ----
+# ---- 8 to 16 mile ---- #
 ###
 years <- 1981:surveyyear
 X <- length(years)
 
 #Pre-Recruit no/tow and population
-SPA1A.8to16.PreRec <- data.frame(Year=years, Mean.nums=rep(NA,X),Pop=rep(NA,X), method=rep("PED",X), Area=rep("8to16", X), Age=rep("Pre-Recruit", X))
+SPA1A.8to16.PreRec <- data.frame(Year=years, Mean.nums=rep(NA,X),var.y=rep(NA,X), method=rep("simple",X),  NH=rep(199441, X), Area=rep("8to16", X), Age=rep("Pre-Recruit", X))
 for(i in 1:length(SPA1A.8to16.PreRec$Year)){
-  if (years[i] != 2020) {
-temp.data<-livefreq[livefreq$YEAR==1980+i,]
-SPA1A.8to16.PreRec[i,2]<-summary(PEDstrata(temp.data,strata.SPA1A.8to16.noctrville.new, "STRATA_ID",catch=apply(temp.data[,11:23],1,sum),
-Subset=temp.data$TOW_TYPE_ID==1))$yst
-SPA1A.8to16.PreRec[i,3]<-summary(PEDstrata(temp.data,strata.SPA1A.8to16.noctrville.new, "STRATA_ID",catch=apply(temp.data[,11:23],1,sum),                                              Subset=temp.data$TOW_TYPE_ID==1))$Yst
-} }
+  temp.data <- livefreq[livefreq$YEAR==1980+i,]
+  
+  SPA1A.8to16.PreRec[i,2] <- mean(apply(temp.data[temp.data$STRATA_ID %in%c(12, 13, 14, 15, 16, 1, 7, 18, 19, 20) & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
+  SPA1A.8to16.PreRec[i,3] <- var(apply(temp.data[temp.data$STRATA_ID%in%c(12, 13, 14, 15, 16, 1, 7, 18, 19, 20) & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
+}
 SPA1A.8to16.PreRec
 
-#in 2020 had no survey to linear interpolation 
-approx(SPA1A.8to16.PreRec$Year, SPA1A.8to16.PreRec$Mean.nums, xout=2020) #  1.0001 Mean numbers 
-SPA1A.8to16.PreRec[SPA1A.8to16.PreRec$Year==2020,"Mean.nums"] <- 1.0001
-SPA1A.8to16.PreRec[SPA1A.8to16.PreRec$Year==2020,"Pop"] <- SPA1A.8to16.PreRec[SPA1A.8to16.PreRec$Year==2020,"Mean.nums"]*199441 #calculate population number from interpolated no/tow; MUST ; Bumping by sum(strata.SPA1A.8to16.noctrville.new$NH); check by seeing if matchs: 
-SPA1A.8to16.PreRec$Pop/SPA1A.8to16.PreRec$Mean.nums
+#in 2020 had no survey to linear interpolation from SPR estimate (note very different result from simple estimate)
+approx(SPA1A.8to16.PreRec$Year, SPA1A.8to16.PreRec$Mean.nums, xout=2020) #  11.81532
+SPA1A.8to16.PreRec[SPA1A.8to16.PreRec$Year==2020,c("Mean.nums","var.y")] <- c( 11.81532, 114.6671) #assume var from 2019
+
+#calculate CV and Pop. estimate
+SPA1A.8to16.PreRec$sd <- sqrt(SPA1A.8to16.PreRec$var.y)
+SPA1A.8to16.PreRec$Pop <- SPA1A.8to16.PreRec$Mean.nums*SPA1A.8to16.PreRec$NH
+
+SPA1A.8to16.Numbers <- SPA1A.8to16.PreRec
+SPA1A.8to16.Numbers
 
 ###
 # --- MidBay South ----
@@ -142,31 +149,31 @@ years <- 1997:surveyyear
 X <- length(years)
 
 #Pre-Recruit no/tow and population
-SPA1A.MBS.PreRec <- data.frame(Year=years, Mean.nums=rep(NA,X),Pop=rep(NA,X), method=rep("PED",X), Area=rep("MBS", X), Age=rep("Pre-Recruit", X))
+SPA1A.MBS.PreRec <- data.frame(Year=years, Mean.nums=rep(NA,X),var.y=rep(NA,X), method=rep("simple",X), NH=rep(201138.52, X), Area=rep("MBS", X), Age=rep("Pre-Recruit", X))
 for(i in 1:length(SPA1A.MBS.PreRec$Year)){
-  if (years[i] != 2020) {
-temp.data<-livefreq[livefreq$YEAR==1996+i,]
-SPA1A.MBS.PreRec[i,2] <- mean(apply(temp.data[temp.data$STRATA_ID==39 & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
-SPA1A.MBS.PreRec[i,3] <- mean(apply(temp.data[temp.data$STRATA_ID==39 & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))*201138.52
-} }
+  temp.data <- livefreq[livefreq$YEAR==1996+i,]
+  
+  SPA1A.MBS.PreRec[i,2] <- mean(apply(temp.data[temp.data$STRATA_ID==39 & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
+  SPA1A.MBS.PreRec[i,3] <- var(apply(temp.data[temp.data$STRATA_ID==39 & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
+}
 SPA1A.MBS.PreRec
 
-#interpolate missing years
-approx(SPA1A.MBS.PreRec$Year, SPA1A.MBS.PreRec$Mean.nums, xout=2003) #5.1885
-approx(SPA1A.MBS.PreRec$Year, SPA1A.MBS.PreRec$Mean.nums, xout=2004) #6.9255
+#interpolate missing years:
+approx(SPA1A.MBS.PreRec$Year, SPA1A.MBS.PreRec$Mean.nums, xout=2003) #  13.82803
+SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2003,c("Mean.nums","var.y")] <- c( 13.82803, 160.420473) #assume var from 2002
+approx(SPA1A.MBS.PreRec$Year, SPA1A.MBS.PreRec$Mean.nums, xout=2004) #  13.82803
+SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2004,c("Mean.nums","var.y")] <- c(21.43485, 160.420473) #assume var from 2002
 
-SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2003,"Mean.nums"] <- 5.1885
-SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2004,"Mean.nums"] <- 6.9255
-SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2003,"Pop"] <- SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2003,"Mean.nums"]*201138.52 #calculate population number from interpolated no/tow
-SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2004,"Pop"] <- SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2004,"Mean.nums"]*201138.52
+#in 2020 had no survey to linear interpolation from SPR estimate (note very different result from simple estimate)
+approx(SPA1A.MBS.PreRec$Year, SPA1A.MBS.PreRec$Mean.nums, xout=2020) #  11.81532
+SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2020,c("Mean.nums","var.y")] <- c( 11.81532, 114.6671) #assume var from 2019
 
-#in 2020 had no survey to linear interpolation 
-approx(SPA1A.MBS.PreRec$Year, SPA1A.MBS.PreRec$Mean.nums, xout=2020) #  5.4595 Mean numbers 
-SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2020,"Mean.nums"] <- 5.4595
-SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2020,"Pop"] <- SPA1A.MBS.PreRec[SPA1A.MBS.PreRec$Year==2020,"Mean.nums"]*201138.52 #calculate population number from interpolated no/to
-#Check on number used to bump to population level 
-SPA1A.MBS.PreRec$Pop/SPA1A.MBS.PreRec$Mean.nums
+#calculate CV and Pop. estimate
+SPA1A.MBS.PreRec$sd <- sqrt(SPA1A.MBS.PreRec$var.y)
+SPA1A.MBS.PreRec$Pop <- SPA1A.MBS.PreRec$Mean.nums*SPA1A.MBS.PreRec$NH
 
+SPA1A.MBS.Numbers <- SPA1A.MBS.PreRec
+SPA1A.MBS.Numbers 
 
 ###
 #  --- Make Numbers dataframe for SPA1A indices by strata area ----
@@ -189,26 +196,26 @@ years <- 1997:surveyyear
 X <- length(years)
 
 #Pre-Recruit no/tow and population
-SPA1A.2to8.PreRecWt <- data.frame(Year=years, Mean.wt=rep(NA,X), Bmass=rep(NA,X), var=rep(NA,X), method=rep("PED",X), Area=rep("2to8", X), Age=rep("Pre-Recruit", X))
+SPA1A.2to8.PreRecWt <- data.frame(Year=years, Mean.wt=rep(NA,X), var.y=rep(NA,X), var=rep(NA,X), method=rep("simple",X), NH=rep(51945, X), Area=rep("2to8", X), Age=rep("Pre-Recruit", X))
 for(i in 1:length(SPA1A.2to8.PreRecWt$Year)){
-  if (years[i] != 2020) {
-temp.data<-BFliveweight[BFliveweight$YEAR==1996+i,]
-SPA1A.2to8.PreRecWt[i,2]<-summary(PEDstrata(temp.data, strata.SPA1A.2to8.new, "STRATA_ID",catch=apply(temp.data[,13:25],1,sum),Subset=temp.data$TOW_TYPE_ID==1))$yst
-SPA1A.2to8.PreRecWt[i,3]<-summary(PEDstrata(temp.data, strata.SPA1A.2to8.new, "STRATA_ID",catch=apply(temp.data[,13:25],1,sum),Subset=temp.data$TOW_TYPE_ID==1))$Yst
-SPA1A.2to8.PreRecWt[i,4]<-summary (PEDstrata(temp.data, strata.SPA1A.2to8.new, "STRATA_ID",catch=apply(temp.data[,13:25],1,sum),Subset=temp.data$TOW_TYPE_ID==1))$se.yst^2
-} }
+  temp.data <- BFliveweight[BFliveweight$YEAR==1996+i,]
+  
+  SPA1A.2to8.PreRecWt[i,2]<- mean(apply(temp.data[temp.data$STRATA_ID%in%c(6,7) & temp.data$TOW_TYPE_ID==1, 13:25],1,sum))
+  SPA1A.2to8.PreRecWt[i,3]<- var(apply(temp.data[temp.data$STRATA_ID%in%c(6,7)  & temp.data$TOW_TYPE_ID==1, 13:25],1,sum))
+}
 SPA1A.2to8.PreRecWt
 
-#in 2020 had no survey to linear interpolation 
-approx(SPA1A.2to8.PreRecWt$Year, SPA1A.2to8.PreRecWt$Mean.wt , xout=2020) #  22.664 Mean numbers 
-SPA1A.2to8.PreRecWt[SPA1A.2to8.PreRecWt$Year==2020,"Mean.wt"] <- 22.664
-SPA1A.2to8.PreRecWt[SPA1A.2to8.PreRecWt$Year==2020,"var"] <- 112.7074 #assume 2019 variance 
-SPA1A.2to8.PreRecWt[SPA1A.2to8.PreRecWt$Year==2020,"Bmass"] <- SPA1A.2to8.PreRecWt[SPA1A.2to8.PreRecWt$Year==2020,"Mean.wt"]*51945 #calculate population number from interpolated no/to
-#Check on number used to bump to population level ;  sum(strata.SPA1A.2to8.new$NH)
-SPA1A.2to8.PreRecWt$Bmass/SPA1A.2to8.PreRecWt$Mean.wt
+#interpolate missing year 2020
+approx(SPA1A.2to8.PreRecWt$Year, SPA1A.2to8.PreRecWt$Mean.wt, xout = 2020)#9.46708
+SPA1A.2to8.PreRecWt[SPA1A.2to8.PreRecWt$Year == 2020,c("Mean.wt", "var.y")] <- c(9.46708, 294.4289545) #assume 2019 variance 
 
-#Calculate weight in kg
-SPA1A.2to8.PreRecWt$kg <- SPA1A.2to8.PreRecWt$Mean.wt/1000
+SPA1A.2to8.PreRecWt$cv <- sqrt(SPA1A.2to8.PreRecWt$var.y)/SPA1A.2to8.PreRecWt$Mean.wt
+SPA1A.2to8.PreRecWt$kg.tow <- SPA1A.2to8.PreRecWt$Mean.wt/1000
+SPA1A.2to8.PreRecWt$Bmass <- (SPA1A.2to8.PreRecWt$kg*SPA1A.2to8.PreRecWt$NH)/1000
+
+#combine Recruit and Commercial dataframes
+SPA1B.2to8.Weight <- SPA1A.2to8.PreRecWt
+
 
 ####
 # ---- 8 to 16 mile ----
@@ -217,26 +224,26 @@ years <- 1997:surveyyear
 X <- length(years)
 
 #Recruit no/tow and population
-SPA1A.8to16.PreRecWt <- data.frame(Year=years, Mean.wt=rep(NA,X),Bmass=rep(NA,X), var=rep(NA,X), method=rep("PED",X), Area=rep("8to16", X), Age=rep("Pre-Recruit", X))
+SPA1A.8to16.PreRecWt <- data.frame(Year=years, Mean.wt=rep(NA,X),Bmass=rep(NA,X), var=rep(NA,X), method=rep("simple",X), NH=rep(199441, X), Area=rep("8to16", X), Age=rep("Pre-Recruit", X))
 for(i in 1:length(SPA1A.8to16.PreRecWt$Year)){
-  if (years[i] != 2020) {
-temp.data<-BFliveweight[BFliveweight$YEAR==1996+i,]
-SPA1A.8to16.PreRecWt[i,2]<-summary(PEDstrata(temp.data,strata.SPA1A.8to16.noctrville.new, "STRATA_ID",catch=apply(temp.data[,13:25],1,sum),Subset=temp.data$TOW_TYPE_ID==1))$yst
-SPA1A.8to16.PreRecWt[i,3]<-summary(PEDstrata(temp.data, strata.SPA1A.8to16.noctrville.new, "STRATA_ID",catch=apply(temp.data[,13:25],1,sum),Subset=temp.data$TOW_TYPE_ID==1))$Yst
-SPA1A.8to16.PreRecWt[i,4]<-summary(PEDstrata(temp.data,strata.SPA1A.8to16.noctrville.new, "STRATA_ID",catch=apply(temp.data[,13:25],1,sum),Subset=temp.data$TOW_TYPE_ID==1))$se.yst^2
-}}
+  temp.data <- BFliveweight[BFliveweight$YEAR==1996+i,]
+  
+  SPA1A.8to16.PreRecWt[i,2]<- mean(apply(temp.data[temp.data$STRATA_ID%in%c(12, 13, 14, 15, 16, 1, 7, 18, 19, 20) & temp.data$TOW_TYPE_ID==1, 13:25],1,sum))
+  SPA1A.8to16.PreRecWt[i,3]<- var(apply(temp.data[temp.data$STRATA_ID%in%c(12, 13, 14, 15, 16, 1, 7, 18, 19, 20)  & temp.data$TOW_TYPE_ID==1, 13:25],1,sum))
+}
 SPA1A.8to16.PreRecWt
 
-#in 2020 had no survey to linear interpolation 
-approx(SPA1A.8to16.PreRecWt$Year, SPA1A.8to16.PreRecWt$Mean.wt , xout=2020) #  4.5351 Mean numbers 
-SPA1A.8to16.PreRecWt[SPA1A.8to16.PreRecWt$Year==2020,"Mean.wt"] <- 4.5351
-SPA1A.8to16.PreRecWt[SPA1A.8to16.PreRecWt$Year==2020,"var"] <- 9.8371e+00 #assume 2019 variance 
-SPA1A.8to16.PreRecWt[SPA1A.8to16.PreRecWt$Year==2020,"Bmass"] <- SPA1A.8to16.PreRecWt[SPA1A.8to16.PreRecWt$Year==2020,"Mean.wt"]*199441 #calculate population number from interpolated no /tow
-#Check on number used to bump to population level ;  sum(strata.SPA1A.8to16.noctrville.new$NH)
-SPA1A.8to16.PreRecWt$Bmass/SPA1A.8to16.PreRecWt$Mean.wt
+#interpolate missing year 2020
+approx(SPA1A.8to16.PreRecWt$Year, SPA1A.8to16.PreRecWt$Mean.wt, xout = 2020)#9.46708
+SPA1A.8to16.PreRecWt[SPA1A.8to16.PreRecWt$Year == 2020,c("Mean.wt", "var.y")] <- c(9.46708, 294.4289545) #assume 2019 variance 
 
-#Calculate weight in kg
-SPA1A.8to16.PreRecWt$kg <- SPA1A.8to16.PreRecWt$Mean.wt/1000
+SPA1A.8to16.PreRecWt$cv <- sqrt(SPA1A.8to16.PreRecWt$var.y)/SPA1A.8to16.PreRecWt$Mean.wt
+SPA1A.8to16.PreRecWt$kg.tow <- SPA1A.8to16.PreRecWt$Mean.wt/1000
+SPA1A.8to16.PreRecWt$Bmass <- (SPA1A.8to16.PreRecWt$kg*SPA1A.8to16.PreRecWt$NH)/1000
+
+#combine Recruit and Commercial dataframes
+SPA1B.8to16.Weight <- SPA1A.8to16.PreRecWt
+
 
 ###
 # ---- MidBay South ----
@@ -245,40 +252,32 @@ years <- 1997:surveyyear
 X <- length(years)
 
 #Recruit no/tow and population
-SPA1A.MBS.PreRecWt <- data.frame(Year=years, Mean.wt=rep(NA,X),Bmass=rep(NA,X), var=rep(NA,X), method=rep("PED",X), Area=rep("MBS", X), Age=rep("Pre-Recruit", X))
-for(i in 1:length(SPA1A.MBS.PreRecWt$Year)){
-  if (years[i] != 2020) {
-temp.data<-BFliveweight[BFliveweight$YEAR==1996+i,]
-SPA1A.MBS.PreRecWt[i,2]<- mean(apply(temp.data[temp.data$STRATA_ID==39 & temp.data$TOW_TYPE_ID==1, 13:25],1,sum))
-SPA1A.MBS.PreRecWt[i,3]<- mean(apply(temp.data[temp.data$STRATA_ID==39 & temp.data$TOW_TYPE_ID==1, 13:25],1,sum))*201138.52
-SPA1A.MBS.PreRecWt[i,4]<- var(apply(temp.data[temp.data$STRATA_ID==39 & temp.data$TOW_TYPE_ID==1, 13:25],1,sum))
-} }
-SPA1A.MBS.PreRecWt
+SPA1A.MBS.PreRecWt <- data.frame(Year=years, Mean.wt=rep(NA,X),var.y=rep(NA,X), var=rep(NA,X), method=rep("simple",X), NH=rep(201138.52, X), Area=rep("MBS", X), Age=rep("Pre-Recruit", X))
+  for(i in 1:length(SPA1A.MBS.PreRecWt $Year)){
+    temp.data <- BFliveweight[BFliveweight$YEAR==1996+i,]
+    
+    SPA1A.MBS.PreRecWt [i,2]<- mean(apply(temp.data[temp.data$STRATA_ID==39 & temp.data$TOW_TYPE_ID==1, 13:25],1,sum))
+    SPA1A.MBS.PreRecWt [i,3]<- var(apply(temp.data[temp.data$STRATA_ID==39  & temp.data$TOW_TYPE_ID==1, 13:25],1,sum))
+  }
+SPA1A.MBS.PreRecWt 
+  
+#interpolate missing years 2003, 2004, 2020
 
-#assume 1997 same at 2to8
-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==1997,c(2,4)] <- c(12.0296,26.0181)
-#interpolate missing years
-approx(SPA1A.MBS.PreRecWt$Year, SPA1A.MBS.PreRecWt$Mean.wt, xout=2003) #19.922
-approx(SPA1A.MBS.PreRecWt$Year, SPA1A.MBS.PreRecWt$Mean.wt, xout=2004) #26.303
+approx(SPA1A.MBS.PreRecWt $Year, SPA1A.MBS.PreRecWt $Mean.wt, xout = 2003)#24.19261
+SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt $Year == 2003,c("Mean.wt", "var.y")] <- c(24.19261, 231.85752) #assume 2019 variance 
+approx(SPA1A.MBS.PreRecWt $Year, SPA1A.MBS.PreRecWt $Mean.wt, xout = 2004)#41.69411
+SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt $Year == 2004,c("Mean.wt", "var.y")] <- c(41.69411, 231.85752) #assume 2019 variance 
 
-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==2003,c(2,4)]<-c(19.922,11.3469) #assume variance from 2002
-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==2004,c(2,4)]<-c(26.303,11.3469) #assume variance from 2002
-#calculate population number from interpolated no/tow
-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==1997,"Bmass"]<-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==1997,"Mean.wt"]*201138.52
-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==2003,"Bmass"]<-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==2003,"Mean.wt"]*201138.52
-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==2004,"Bmass"]<-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==2004,"Mean.wt"]*201138.52
-
-#in 2020 had no survey to linear interpolation 
-approx(SPA1A.MBS.PreRecWt$Year, SPA1A.MBS.PreRecWt$Mean.wt , xout=2020) #  32.439 Mean numbers 
-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==2020,"Mean.wt"] <- 32.439
-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==2020,"var"] <- 1026.327 #assume 2019 variance 
-SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==2020,"Bmass"] <- SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt$Year==2020,"Mean.wt"]*201138.52 #calculate population number from interpolated no /tow
-#Check on number used to bump to population level 
-SPA1A.MBS.PreRecWt$Bmass/SPA1A.MBS.PreRecWt$Mean.wt
-
-
-#Calculate weight in kg
-SPA1A.MBS.PreRecWt$kg <- SPA1A.MBS.PreRecWt$Mean.wt/1000
+approx(SPA1A.MBS.PreRecWt $Year, SPA1A.MBS.PreRecWt $Mean.wt, xout = 2020)#22.84949
+SPA1A.MBS.PreRecWt[SPA1A.MBS.PreRecWt $Year == 2020,c("Mean.wt", "var.y")] <- c(22.84949, 1166.0979) #assume 2019 variance 
+  
+SPA1A.MBS.PreRecWt $cv <- sqrt(SPA1A.MBS.PreRecWt$var.y)/SPA1A.MBS.PreRecWt$Mean.wt
+SPA1A.MBS.PreRecWt$kg.tow <- SPA1A.MBS.PreRecWt$Mean.wt/1000
+SPA1A.MBS.PreRecWt $Bmass <- (SPA1A.MBS.PreRecWt$kg*SPA1A.MBS.PreRecWt$NH)/1000
+  
+  #combine Recruit and Commercial dataframes
+SPA1B.MBS.Weight <- SPA1A.MBS.PreRecWt
+SPA1B.MBS.Weight
 
 ###
 # ---- Make weight dataframe for SPA1A ----

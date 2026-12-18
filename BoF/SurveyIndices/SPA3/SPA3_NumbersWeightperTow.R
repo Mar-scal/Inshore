@@ -4,6 +4,9 @@
 ###    Numbers per tow, Weight per tow
 ###    Population numbers and biomass
 ###    Revamped July 2021 J.Sameoto
+
+# !!!! NOTE: RUN THIS SCRIPT BEFORE RUNNING THE CLAPPER INDICES SCRIPT !!!!!
+
 ###........................................###
 
 options(stringsAsFactors = FALSE)
@@ -208,488 +211,75 @@ crossref.spa3.2023 <- crossref.spa3.2023[!(crossref.spa3.2023$CRUISE_REF=="BI202
 #write.csv(livefreq2017 %>% select(YEAR, CruiseID, CRUISE, TOW_NO, STRATA_ID), paste0(path.directory, assessmentyear, "/Assessment/Data/SurveyIndices/SPA",area,"/SPA3.Corrected.SPR.STRATA_IDs.csv"))
 
 ###
-#---- RECRUIT AND COMMERCIAL NUMBERS PER TOW AND POPULATION NUMBERS ----
+#---- PRE-RECRUIT NUMBERS PER TOW AND POPULATION NUMBERS ----
 ###
 
 
 #---- St. Mary's Bay ----
 
-# Recruit (65-79 mm)
-#use simple mean for recruit, only TOW_TYPE_ID==1
+# Pre-Recruit (< 65mm)
+#use simple mean for Pre-recruit, only TOW_TYPE_ID==1
 
 years <- 1991:surveyyear
 X <- length(years)
 
-SPA3.SMB.Rec.simple <- data.frame(Year=years, Mean.nums=rep(NA,X), var.y=rep(NA,X), method=rep("simple",X), NH=rep (117875.8905,X), Area=rep("SMB", X), Age=rep("Recruit", X))
-for(i in 1:length(SPA3.SMB.Rec.simple$Year)){
+SPA3.SMB.PreRec.simple <- data.frame(Year=years, Mean.nums=rep(NA,X), var.y=rep(NA,X), method=rep("simple",X), NH=rep (117875.8905,X), Area=rep("SMB", X), Age=rep("Pre-Recruit", X))
+for(i in 1:length(SPA3.SMB.PreRec.simple$Year)){
   temp.data <- BIlivefreq.dat[BIlivefreq.dat$YEAR==1990+i,]
 	#add calculation of variance if required
-	SPA3.SMB.Rec.simple[i,2] <- mean(apply(temp.data[temp.data$STRATA_ID==22 & temp.data$TOW_TYPE_ID==1, 24:26],1,sum))
-	SPA3.SMB.Rec.simple[i,3] <- var(apply(temp.data[temp.data$STRATA_ID==22 & temp.data$TOW_TYPE_ID==1, 24:26],1,sum))
+	SPA3.SMB.PreRec.simple[i,2] <- mean(apply(temp.data[temp.data$STRATA_ID==22 & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
+	SPA3.SMB.PreRec.simple[i,3] <- var(apply(temp.data[temp.data$STRATA_ID==22 & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
 }
-SPA3.SMB.Rec.simple
+SPA3.SMB.PreRec.simple
 
 #interpolate for missing data
-approx(SPA3.SMB.Rec.simple$Year, SPA3.SMB.Rec.simple$Mean.nums, xout=1997) # 4.629825
-approx(SPA3.SMB.Rec.simple$Year, SPA3.SMB.Rec.simple$Mean.nums, xout=1998) # 7.309649
-approx(SPA3.SMB.Rec.simple$Year, SPA3.SMB.Rec.simple$Mean.nums, xout=2002) # 1.814875
-approx(SPA3.SMB.Rec.simple$Year, SPA3.SMB.Rec.simple$Mean.nums, xout=2003) # 1.949104
-approx(SPA3.SMB.Rec.simple$Year, SPA3.SMB.Rec.simple$Mean.nums, xout=2020) #  6.037719
+approx(SPA3.SMB.PreRec.simple$Year, SPA3.SMB.PreRec.simple$Mean.nums, xout=1997) # 16.7307
+approx(SPA3.SMB.PreRec.simple$Year, SPA3.SMB.PreRec.simple$Mean.nums, xout=1998) # 27.6114
+approx(SPA3.SMB.PreRec.simple$Year, SPA3.SMB.PreRec.simple$Mean.nums, xout=2002) # 13.21195
+approx(SPA3.SMB.PreRec.simple$Year, SPA3.SMB.PreRec.simple$Mean.nums, xout=2003) # 22.79486
+approx(SPA3.SMB.PreRec.simple$Year, SPA3.SMB.PreRec.simple$Mean.nums, xout=2020) #  3.790175
 
 #add to dataframe
-SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year==1997,c(2,3)]<-c(4.62982, 7.605) #assume var from 1996
-SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year==1998,c(2,3)]<-c(7.309649, 7.605) #assume var from 1996
-SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year==2002,c(2,3)]<-c(1.814875, 26.207) #assume var from 2001
-SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year==2003,c(2,3)]<-c(1.949104, 26.207) #assume var from 2001
-SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year==2020,c(2,3)]<-c(6.037719, 253.46952) #assume var from 2019
+SPA3.SMB.PreRec.simple[SPA3.SMB.PreRec.simple$Year==1997,c(2,3)]<-c(16.7307, 68.445000) #assume var from 1996
+SPA3.SMB.PreRec.simple[SPA3.SMB.PreRec.simple$Year==1998,c(2,3)]<-c(27.6114, 68.445000) #assume var from 1996
+SPA3.SMB.PreRec.simple[SPA3.SMB.PreRec.simple$Year==2002,c(2,3)]<-c(13.21195, 61.860796) #assume var from 2001
+SPA3.SMB.PreRec.simple[SPA3.SMB.PreRec.simple$Year==2003,c(2,3)]<-c(22.79486, 61.860796) #assume var from 2001
+SPA3.SMB.PreRec.simple[SPA3.SMB.PreRec.simple$Year==2020,c(2,3)]<-c(3.790175, 77.063524) #assume var from 2019
 
-#spr(Test for 2015, correlate with prerecruits: 50-65 mm)
 
-#dataframe for SPR estimates Recruits
-spryears <- 2007:surveyyear 
-Y <- length(spryears)
-SMB.rec.spr.est <- data.frame(Year=spryears, Yspr=rep(NA,Y), var.Yspr.corrected=rep(NA,Y))
+SPA3.SMB.PreRec <- SPA3.SMB.PreRec.simple
 
-#2006/2007
-smbrec1<-spr(livefreq2006$TOW_NO[livefreq2006$STRATA_ID==22],apply(livefreq2006[livefreq2006$STRATA_ID==22,21:23],1,sum),
-livefreq2007$TOW_NO[livefreq2007$STRATA_ID==22],apply(livefreq2007[livefreq2007$STRATA_ID==22,24:26],1,sum),
-crossref.spa3.2007[crossref.spa3.2007$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 7 repeats in SMB ; TOW_NO_REF TOW_NO
+SPA3.SMB.PreRec$cv <- sqrt(SPA3.SMB.PreRec$var.y)/SPA3.SMB.PreRec$Mean.nums
+SPA3.SMB.PreRec$Pop <- SPA3.SMB.PreRec$Mean.nums*SPA3.SMB.PreRec$NH
+SPA3.SMB.PreRec
 
-K<-summary (smbrec1)
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2007,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2007/2008 spr
-smbrec2<-spr(livefreq2007$TOW_NO[livefreq2007$STRATA_ID==22],apply(livefreq2007[livefreq2007$STRATA_ID==22,21:23],1,sum),
-livefreq2008$TOW_NO[livefreq2008$STRATA_ID==22],apply(livefreq2008[livefreq2008$STRATA_ID==22,24:26],1,sum),
-crossref.spa3.2008[crossref.spa3.2008$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 7 repeats in SMB
-
-K<-summary (smbrec2)
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2008,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2008/2009 spr
-smbrec3<-spr(livefreq2008$TOW_NO[livefreq2008$STRATA_ID==22],apply(livefreq2008[livefreq2008$STRATA_ID==22,21:23],1,sum),
-livefreq2009$TOW_NO[livefreq2009$STRATA_ID==22],apply(livefreq2009[livefreq2009$STRATA_ID==22,24:26],1,sum),
-crossref.spa3.2009[crossref.spa3.2009$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 7 repeats in SMB
-
-K<-summary (smbrec3)
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2009,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2009/2010 spr
-smbrec4<-spr(livefreq2009$TOW_NO[livefreq2009$STRATA_ID==22],apply(livefreq2009[livefreq2009$STRATA_ID==22,21:23],1,sum),
-livefreq2010$TOW_NO[livefreq2010$STRATA_ID==22],apply(livefreq2010[livefreq2010$STRATA_ID==22,24:26],1,sum),
-crossref.spa3.2010[crossref.spa3.2010$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) #10 repeats in SMB
-
-K<-summary (smbrec4)
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2010,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2010/2011 spr
-smbrec5<-spr(livefreq2010$TOW_NO[livefreq2010$STRATA_ID==22],apply(livefreq2010[livefreq2010$STRATA_ID==22,21:23],1,sum),
-livefreq2011$TOW_NO[livefreq2011$STRATA_ID==22],apply(livefreq2011[livefreq2011$STRATA_ID==22,24:26],1,sum),
-crossref.spa3.2011[crossref.spa3.2011$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 6 repeats in SMB
-
-K<-summary (smbrec5)#
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2011,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2011/2012 spr
-smbrec6<-spr(livefreq2011$TOW_NO[livefreq2011$STRATA_ID==22],apply(livefreq2011[livefreq2011$STRATA_ID==22,21:23],1,sum),
-livefreq2012$TOW_NO[livefreq2012$STRATA_ID==22],apply(livefreq2012[livefreq2012$STRATA_ID==22,24:26],1,sum),
-crossref.spa3.2012[crossref.spa3.2012$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 9 repeats in SMB
-
-K<-summary (smbrec6)  #
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2012,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2012/2013
-smbrec7<-spr(livefreq2012$TOW_NO[livefreq2012$STRATA_ID==22],apply(livefreq2012[livefreq2012$STRATA_ID==22,21:23],1,sum),
-livefreq2013$TOW_NO[livefreq2013$STRATA_ID==22],apply(livefreq2013[livefreq2013$STRATA_ID==22,24:26],1,sum),
-crossref.spa3.2013[crossref.spa3.2013$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 5 repeats in SMB
-
-K<-summary (smbrec7)  #
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2013,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2013/2014
-smbrec8<-spr(livefreq2013$TOW_NO[livefreq2013$STRATA_ID==22],apply(livefreq2013[livefreq2013$STRATA_ID==22,21:23],1,sum),
-          livefreq2014$TOW_NO[livefreq2014$STRATA_ID==22],apply(livefreq2014[livefreq2014$STRATA_ID==22,24:26],1,sum),
-          crossref.spa3.2014[crossref.spa3.2014$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 5 repeats in SMB
-
-K<-summary (smbrec8) #
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2014,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2014/2015
-smbrec9<-spr(livefreq2014$TOW_NO[livefreq2014$STRATA_ID==22],apply(livefreq2014[livefreq2014$STRATA_ID==22,21:23],1,sum),
-          livefreq2015$TOW_NO[livefreq2015$STRATA_ID==22],apply(livefreq2015[livefreq2015$STRATA_ID==22,24:26],1,sum),
-          crossref.spa3.2015[crossref.spa3.2015$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 3 repeats in SMB
-
-K<-summary (smbrec9) #58.01062
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2015,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2015/2016
-smbrec10<-spr(livefreq2015$TOW_NO[livefreq2015$STRATA_ID==22],apply(livefreq2015[livefreq2015$STRATA_ID==22,21:23],1,sum),
-             livefreq2016$TOW_NO[livefreq2016$STRATA_ID==22],apply(livefreq2016[livefreq2016$STRATA_ID==22,24:26],1,sum),
-             crossref.spa3.2016[crossref.spa3.2016$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 6 repeats in SMB
-
-K<-summary (smbrec10) 
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2016,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2016/2017
-smbrec11<-spr(livefreq2016$TOW_NO[livefreq2016$STRATA_ID==22],apply(livefreq2016[livefreq2016$STRATA_ID==22,21:23],1,sum),
-             livefreq2017$TOW_NO[livefreq2017$STRATA_ID==22],apply(livefreq2017[livefreq2017$STRATA_ID==22,24:26],1,sum),
-             crossref.spa3.2017[crossref.spa3.2017$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) #5 repeats in SMB
-
-K<-summary (smbrec11)  #Note no recruits found in the 5 repeated tows in 2017 in SMB - need to use SIMPLE estimate
-#plot (smbrec11) 
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2017,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#livefreq2017[livefreq2017$TOW_NO%in%c(118,123,124,126,129),21:23]
-
-#2017/2018
-smbrec12<-spr(livefreq2017$TOW_NO[livefreq2017$STRATA_ID==22],apply(livefreq2017[livefreq2017$STRATA_ID==22,21:23],1,sum),
-              livefreq2018$TOW_NO[livefreq2018$STRATA_ID==22],apply(livefreq2018[livefreq2018$STRATA_ID==22,24:26],1,sum),
-              crossref.spa3.2018[crossref.spa3.2018$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 3 repeats in SMB
-
-K<-summary (smbrec12)  #Note no recruits found in the 3 repeated tows in 2018 in SMB - need to use SIMPLE estimate
-#plot (smbrec11) 
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2018,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2018/2019
-smbrec13<-spr(livefreq2018$TOW_NO[livefreq2018$STRATA_ID==22],apply(livefreq2018[livefreq2018$STRATA_ID==22,21:23],1,sum),
-              livefreq2019$TOW_NO[livefreq2019$STRATA_ID==22],apply(livefreq2019[livefreq2019$STRATA_ID==22,24:26],1,sum),
-              crossref.spa3.2019[crossref.spa3.2019$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 7 repeats in SMB
-
-K<-summary (smbrec13) 
-#plot (smbrec13) 
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2019,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2019/2020
-##NO DATA IN 2020##
-
-#2019/2021 Since no data in 2020 SPR in 2021 is cross referencing against 2019 tows 
-#CAN'T USE BC ALL TOWS IN 2019 had ZERO recruits must use simple mean 
-#smbrec14<-spr(livefreq2019$TOW_NO[livefreq2019$STRATA_ID==22],apply(livefreq2019[livefreq2019$STRATA_ID==22,21:23],1,sum),
-#              livefreq2021$TOW_NO[livefreq2021$STRATA_ID==22],apply(livefreq2021[livefreq2021$STRATA_ID==22,24:26],1,sum),
-#              crossref.spa3.2021[crossref.spa3.2021$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 7 repeats in SMB
-#K<-summary(smbrec14) 
-#plot (smbrec14) 
-#SMB.rec.spr.est[SMB.rec.spr.est$Year==2021,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-# See if tows assocaited with given year were all zero or not 
-#test <- livefreq2019 %>% filter(TOW_NO %in% (crossref.spa3.2021$TOW_NO_REF[crossref.spa3.2021$STRATA_ID==22])) 
-#apply(test[test$STRATA_ID==22,21:23],1,sum)
-
-#2021/2022
-smbrec15 <- spr(livefreq2021$TOW_NO[livefreq2021$STRATA_ID==22],apply(livefreq2021[livefreq2021$STRATA_ID==22,21:23],1,sum),
-              livefreq2022$TOW_NO[livefreq2022$STRATA_ID==22],apply(livefreq2022[livefreq2022$STRATA_ID==22,24:26],1,sum),
-              crossref.spa3.2022[crossref.spa3.2022$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 6 repeats in SMB
-
-K<-summary(smbrec15) 
-#plot (smbrec13) 
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2022,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2022/2023
-smbrec16 <- spr(livefreq2022$TOW_NO[livefreq2022$STRATA_ID==22],apply(livefreq2022[livefreq2022$STRATA_ID==22,21:23],1,sum),
-                livefreq2023$TOW_NO[livefreq2023$STRATA_ID==22],apply(livefreq2023[livefreq2023$STRATA_ID==22,24:26],1,sum),
-                crossref.spa3.2023[crossref.spa3.2023$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 
-
-K<-summary(smbrec16) 
-#plot(smbrec16) 
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2023,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2023/2024
-#smbrec17 <- spr(livefreq2023$TOW_NO[livefreq2023$STRATA_ID==22],apply(livefreq2023[livefreq2023$STRATA_ID==22,21:23],1,sum),
-#                livefreq2024$TOW_NO[livefreq2024$STRATA_ID==22],apply(livefreq2024[livefreq2024$STRATA_ID==22,24:26],1,sum),
-#                crossref.spa3.2024[crossref.spa3.2024$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 
-
-#K<-summary(smbrec17) 
-#plot(smbrec17) 
-#SMB.rec.spr.est[SMB.rec.spr.est$Year==2024,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#data.frame(tow = livefreq2023$TOW_NO[livefreq2023$STRATA_ID==22],num = apply(livefreq2023[livefreq2023$STRATA_ID==22,21:23],1,sum))
-#data.frame(tow = livefreq2024$TOW_NO[livefreq2024$STRATA_ID==22],num = apply(livefreq2024[livefreq2024$STRATA_ID==22,24:26],1,sum))
-#crossref.spa3.2024[crossref.spa3.2024$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")
-#all cross ref tows from 2023 were 0, so can't use SPR for 2024 
-
-
-#2024/2025
-smbrec18 <- spr(livefreq2024$TOW_NO[livefreq2024$STRATA_ID==22],apply(livefreq2024[livefreq2024$STRATA_ID==22,21:23],1,sum),
-                livefreq2025$TOW_NO[livefreq2025$STRATA_ID==22],apply(livefreq2025[livefreq2025$STRATA_ID==22,24:26],1,sum),
-                crossref.spa3.2025[crossref.spa3.2025$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 
-
-K<-summary(smbrec18) 
-#plot(smbrec16) 
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2025,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2025/2026
-smbrec19 <- spr(livefreq2025$TOW_NO[livefreq2025$STRATA_ID==22],apply(livefreq2025[livefreq2025$STRATA_ID==22,21:23],1,sum),
-                livefreq2026$TOW_NO[livefreq2026$STRATA_ID==22],apply(livefreq2026[livefreq2026$STRATA_ID==22,24:26],1,sum),
-                crossref.spa3.2026[crossref.spa3.2026$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")]) # 
-
-K<-summary(smbrec19)
-SMB.rec.spr.est[SMB.rec.spr.est$Year==2026,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-
-SMB.rec.spr.est
-
-#make dataframe for all of SMB Commercial (must match recruit dataframe)
-SMB.rec.spr.est$method <- "spr"
-SMB.rec.spr.est$NH <- 117875.8905
-SMB.rec.spr.est$Area <- "SMB"
-SMB.rec.spr.est$Age <- "Recruit"
-names(SMB.rec.spr.est) <- c("Year", "Mean.nums", "var.y", "method", "NH", "Area", "Age")
-
-#combine simple and spr estimates
-SPA3.SMB.Rec <- rbind(SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year<2007,], SMB.rec.spr.est)
-SPA3.SMB.Rec[SPA3.SMB.Rec$Year==2017,] <- SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year==2017,] ##Note no recruits found in the 5 repeated tows in 2017 in SMB - need to use SIMPLE estimate
-SPA3.SMB.Rec[SPA3.SMB.Rec$Year==2018,] <- SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year==2018,] ##Note no recruits found in the 3 repeated tows in 2018 in SMB - need to use SIMPLE estimate
-SPA3.SMB.Rec[SPA3.SMB.Rec$Year==2020,] <- SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year==2020,] 
-SPA3.SMB.Rec[SPA3.SMB.Rec$Year==2021,] <- SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year==2021,] 
-SPA3.SMB.Rec[SPA3.SMB.Rec$Year==2024,] <- SPA3.SMB.Rec.simple[SPA3.SMB.Rec.simple$Year==2024,] 
-
-
-
-SPA3.SMB.Rec$cv <- sqrt(SPA3.SMB.Rec$var.y)/SPA3.SMB.Rec$Mean.nums
-SPA3.SMB.Rec$Pop <- SPA3.SMB.Rec$Mean.nums*SPA3.SMB.Rec$NH
-SPA3.SMB.Rec
-
-############ Commercial (80+ mm)
-#use simple mean for 1991:2006 (only TOW_TYPE_ID==1); spr for 2007+
-
-# Simple means for Non-spr years use but calculate for all years to see impact of SPR estimator 
-years <- 1991:surveyyear
-X <- length(years)
-
-SPA3.SMB.Comm.simple <- data.frame(Year=years, Mean.nums=rep(NA,X), var.y=rep(NA,X), method=rep("simple",X), NH=rep(117875.8905, X), Area=rep("SMB", X), Age=rep("Comm", X))
-for(i in 1:length(SPA3.SMB.Comm.simple$Year))  {
-  temp.data <- BIlivefreq.dat[BIlivefreq.dat$YEAR==1990+i,]
-SPA3.SMB.Comm.simple[i,2] <- mean(apply(temp.data[temp.data$STRATA_ID==22 & temp.data$TOW_TYPE_ID==1, 27:50],1,sum))
-SPA3.SMB.Comm.simple[i,3] <- var(apply(temp.data[temp.data$STRATA_ID==22 & temp.data$TOW_TYPE_ID==1, 27:50],1,sum))
-}
-SPA3.SMB.Comm.simple
-
-#interpolate for missing data
-approx(SPA3.SMB.Comm.simple$Year, SPA3.SMB.Comm.simple$Mean.nums, xout=1997) # 28.825
-approx(SPA3.SMB.Comm.simple$Year, SPA3.SMB.Comm.simple$Mean.nums, xout=1998) # 36.199
-approx(SPA3.SMB.Comm.simple$Year, SPA3.SMB.Comm.simple$Mean.nums, xout=2002) # 29.993
-approx(SPA3.SMB.Comm.simple$Year, SPA3.SMB.Comm.simple$Mean.nums, xout=2003) # 23.219
-approx(SPA3.SMB.Comm.simple$Year, SPA3.SMB.Comm.simple$Mean.nums, xout=2020) # 92.66965
-
-#add to dataframe
-SPA3.SMB.Comm.simple[SPA3.SMB.Comm.simple$Year==1997,c(2,3)]<-c(28.825, 920.20) #assume var from 1996
-SPA3.SMB.Comm.simple[SPA3.SMB.Comm.simple$Year==1998,c(2,3)]<-c(36.199, 920.20) #assume var from 1996
-SPA3.SMB.Comm.simple[SPA3.SMB.Comm.simple$Year==2002,c(2,3)]<-c(29.993, 2239.06) #assume var from 2001
-SPA3.SMB.Comm.simple[SPA3.SMB.Comm.simple$Year==2003,c(2,3)]<-c(23.219, 2239.06) #assume var from 2001
-SPA3.SMB.Comm.simple[SPA3.SMB.Comm.simple$Year==2020,c(2,3)]<-c(92.66965, 50818.5555) #assume var from 2019
-
-#spr
-
-#dataframe for SPR estimates
-spryears <- 2007:surveyyear #update to most recent year
-Y <- length(spryears)
-SMB.spr.est <- data.frame(Year=spryears, Yspr=rep(NA,Y), var.Yspr.corrected=rep(NA,Y))
-
-#2006/2007
-smb1<-spr(livefreq2006$TOW_NO[livefreq2006$STRATA_ID==22],apply(livefreq2006[livefreq2006$STRATA_ID==22,24:50],1,sum),
-livefreq2007$TOW_NO[livefreq2007$STRATA_ID==22],apply(livefreq2007[livefreq2007$STRATA_ID==22,27:50],1,sum),
-crossref.spa3.2007[crossref.spa3.2007$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb1)  #37.36
-SMB.spr.est[SMB.spr.est$Year==2007,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2007/2008 spr
-smb2<-spr(livefreq2007$TOW_NO[livefreq2007$STRATA_ID==22],apply(livefreq2007[livefreq2007$STRATA_ID==22,24:50],1,sum),
-livefreq2008$TOW_NO[livefreq2008$STRATA_ID==22],apply(livefreq2008[livefreq2008$STRATA_ID==22,27:50],1,sum),
-crossref.spa3.2008[crossref.spa3.2008$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb2, summary (smb1))   #16.68
-SMB.spr.est[SMB.spr.est$Year==2008,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2008/2009 spr
-smb3<-spr(livefreq2008$TOW_NO[livefreq2008$STRATA_ID==22],apply(livefreq2008[livefreq2008$STRATA_ID==22,24:50],1,sum),
-livefreq2009$TOW_NO[livefreq2009$STRATA_ID==22],apply(livefreq2009[livefreq2009$STRATA_ID==22,27:50],1,sum),
-crossref.spa3.2009[crossref.spa3.2009$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb3, summary (smb2, summary (smb1)))  #27.59472
-SMB.spr.est[SMB.spr.est$Year==2009,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2009/2010 spr
-smb4<-spr(livefreq2009$TOW_NO[livefreq2009$STRATA_ID==22],apply(livefreq2009[livefreq2009$STRATA_ID==22,24:50],1,sum),
-livefreq2010$TOW_NO[livefreq2010$STRATA_ID==22],apply(livefreq2010[livefreq2010$STRATA_ID==22,27:50],1,sum),
-crossref.spa3.2010[crossref.spa3.2010$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb4, summary (smb3, summary (smb2, summary (smb1))))  #19.24782
-SMB.spr.est[SMB.spr.est$Year==2010,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2010/2011 spr
-smb5<-spr(livefreq2010$TOW_NO[livefreq2010$STRATA_ID==22],apply(livefreq2010[livefreq2010$STRATA_ID==22,24:50],1,sum),
-livefreq2011$TOW_NO[livefreq2011$STRATA_ID==22],apply(livefreq2011[livefreq2011$STRATA_ID==22,27:50],1,sum),
-crossref.spa3.2011[crossref.spa3.2011$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1)))))#38.31
-SMB.spr.est[SMB.spr.est$Year==2011,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2011/2012 spr
-smb6<-spr(livefreq2011$TOW_NO[livefreq2011$STRATA_ID==22],apply(livefreq2011[livefreq2011$STRATA_ID==22,24:50],1,sum),
-livefreq2012$TOW_NO[livefreq2012$STRATA_ID==22],apply(livefreq2012[livefreq2012$STRATA_ID==22,27:50],1,sum),
-crossref.spa3.2012[crossref.spa3.2012$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1))))))  # 63.12
-SMB.spr.est[SMB.spr.est$Year==2012,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2012/2013
-smb7<-spr(livefreq2012$TOW_NO[livefreq2012$STRATA_ID==22],apply(livefreq2012[livefreq2012$STRATA_ID==22,24:50],1,sum),
-livefreq2013$TOW_NO[livefreq2013$STRATA_ID==22],apply(livefreq2013[livefreq2013$STRATA_ID==22,27:50],1,sum),
-crossref.spa3.2013[crossref.spa3.2013$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1)))))))  # 62.2
-SMB.spr.est[SMB.spr.est$Year==2013,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2013/2014
-smb8<-spr(livefreq2013$TOW_NO[livefreq2013$STRATA_ID==22],apply(livefreq2013[livefreq2013$STRATA_ID==22,24:50],1,sum),
-          livefreq2014$TOW_NO[livefreq2014$STRATA_ID==22],apply(livefreq2014[livefreq2014$STRATA_ID==22,27:50],1,sum),
-          crossref.spa3.2014[crossref.spa3.2014$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb8,summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1)))))))) #89.71
-SMB.spr.est[SMB.spr.est$Year==2014,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2014/2015
-smb9<-spr(livefreq2014$TOW_NO[livefreq2014$STRATA_ID==22],apply(livefreq2014[livefreq2014$STRATA_ID==22,24:50],1,sum),
-          livefreq2015$TOW_NO[livefreq2015$STRATA_ID==22],apply(livefreq2015[livefreq2015$STRATA_ID==22,27:50],1,sum),
-          crossref.spa3.2015[crossref.spa3.2015$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1))))))))) #58.01062
-SMB.spr.est[SMB.spr.est$Year==2015,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2015/2016
-smb10<-spr(livefreq2015$TOW_NO[livefreq2015$STRATA_ID==22],apply(livefreq2015[livefreq2015$STRATA_ID==22,24:50],1,sum),
-          livefreq2016$TOW_NO[livefreq2016$STRATA_ID==22],apply(livefreq2016[livefreq2016$STRATA_ID==22,27:50],1,sum),
-          crossref.spa3.2016[crossref.spa3.2016$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb10, summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1)))))))))) 
-SMB.spr.est[SMB.spr.est$Year==2016,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2016/2017
-smb11<-spr(livefreq2016$TOW_NO[livefreq2016$STRATA_ID==22],apply(livefreq2016[livefreq2016$STRATA_ID==22,24:50],1,sum),
-          livefreq2017$TOW_NO[livefreq2017$STRATA_ID==22],apply(livefreq2017[livefreq2017$STRATA_ID==22,27:50],1,sum),
-          crossref.spa3.2017[crossref.spa3.2017$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary (smb11, summary( smb10, summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1))))))))))) 
-SMB.spr.est[SMB.spr.est$Year==2017,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2017/2018
-smb12<-spr(livefreq2017$TOW_NO[livefreq2017$STRATA_ID==22],apply(livefreq2017[livefreq2017$STRATA_ID==22,24:50],1,sum),
-           livefreq2018$TOW_NO[livefreq2018$STRATA_ID==22],apply(livefreq2018[livefreq2018$STRATA_ID==22,27:50],1,sum),
-           crossref.spa3.2018[crossref.spa3.2018$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary(smb12, summary (smb11, summary( smb10, summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1)))))))))))) 
-SMB.spr.est[SMB.spr.est$Year==2018,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2018/2019
-smb13<-spr(livefreq2018$TOW_NO[livefreq2018$STRATA_ID==22],apply(livefreq2018[livefreq2018$STRATA_ID==22,24:50],1,sum),
-           livefreq2019$TOW_NO[livefreq2019$STRATA_ID==22],apply(livefreq2019[livefreq2019$STRATA_ID==22,27:50],1,sum),
-           crossref.spa3.2019[crossref.spa3.2019$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary(smb13, summary(smb12, summary (smb11, summary( smb10, summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1))))))))))))) 
-SMB.spr.est[SMB.spr.est$Year==2019,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#No survey in 2020; survey in 2021 repeats of 2019 
-#2019/2021
-smb14<-spr(livefreq2019$TOW_NO[livefreq2019$STRATA_ID==22],apply(livefreq2019[livefreq2019$STRATA_ID==22,24:50],1,sum),
-           livefreq2021$TOW_NO[livefreq2021$STRATA_ID==22],apply(livefreq2021[livefreq2021$STRATA_ID==22,27:50],1,sum),
-           crossref.spa3.2021[crossref.spa3.2021$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary(smb14, summary(smb13, summary(smb12, summary (smb11, summary( smb10, summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1))))))))))))))
-SMB.spr.est[SMB.spr.est$Year==2021,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-
-#2021/2022
-smb15<-spr(livefreq2021$TOW_NO[livefreq2021$STRATA_ID==22],apply(livefreq2021[livefreq2021$STRATA_ID==22,24:50],1,sum),
-           livefreq2022$TOW_NO[livefreq2022$STRATA_ID==22],apply(livefreq2022[livefreq2022$STRATA_ID==22,27:50],1,sum),
-           crossref.spa3.2022[crossref.spa3.2022$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary(smb15, summary(smb14, summary(smb13, summary(smb12, summary (smb11, summary( smb10, summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1))))))))))))))) 
-SMB.spr.est[SMB.spr.est$Year==2022,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2022/2023
-smb16<-spr(livefreq2022$TOW_NO[livefreq2022$STRATA_ID==22],apply(livefreq2022[livefreq2022$STRATA_ID==22,24:50],1,sum),
-           livefreq2023$TOW_NO[livefreq2023$STRATA_ID==22],apply(livefreq2023[livefreq2023$STRATA_ID==22,27:50],1,sum),
-           crossref.spa3.2023[crossref.spa3.2023$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary(smb16, summary(smb15, summary(smb14, summary(smb13, summary(smb12, summary (smb11, summary( smb10, summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1))))))))))))))))
-SMB.spr.est[SMB.spr.est$Year==2023,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2023/2024
-smb17<-spr(livefreq2023$TOW_NO[livefreq2023$STRATA_ID==22],apply(livefreq2023[livefreq2023$STRATA_ID==22,24:50],1,sum),
-           livefreq2024$TOW_NO[livefreq2024$STRATA_ID==22],apply(livefreq2024[livefreq2024$STRATA_ID==22,27:50],1,sum),
-           crossref.spa3.2024[crossref.spa3.2024$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary(smb17,summary(smb16, summary(smb15, summary(smb14, summary(smb13, summary(smb12, summary (smb11, summary( smb10, summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1)))))))))))))))))
-
-SMB.spr.est[SMB.spr.est$Year==2024,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2024/2025
-smb18<-spr(livefreq2024$TOW_NO[livefreq2024$STRATA_ID==22],apply(livefreq2024[livefreq2024$STRATA_ID==22,24:50],1,sum),
-           livefreq2025$TOW_NO[livefreq2025$STRATA_ID==22],apply(livefreq2025[livefreq2025$STRATA_ID==22,27:50],1,sum),
-           crossref.spa3.2025[crossref.spa3.2025$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary(smb18,summary(smb17,summary(smb16, summary(smb15, summary(smb14, summary(smb13, summary(smb12, summary (smb11, summary( smb10, summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1))))))))))))))))))
-
-SMB.spr.est[SMB.spr.est$Year==2025,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-#2025/2026
-smb19<-spr(livefreq2025$TOW_NO[livefreq2025$STRATA_ID==22],apply(livefreq2025[livefreq2025$STRATA_ID==22,24:50],1,sum),
-           livefreq2026$TOW_NO[livefreq2026$STRATA_ID==22],apply(livefreq2026[livefreq2026$STRATA_ID==22,27:50],1,sum),
-           crossref.spa3.2026[crossref.spa3.2026$STRATA_ID==22,c("TOW_NO_REF","TOW_NO")])
-
-K<-summary(smb19,summary(smb18,summary(smb17,summary(smb16, summary(smb15, summary(smb14, summary(smb13, summary(smb12, summary (smb11, summary( smb10, summary (smb9, summary (smb8, summary (smb7, summary (smb6,summary (smb5,summary (smb4, summary (smb3, summary (smb2, summary (smb1)))))))))))))))))))
-
-SMB.spr.est[SMB.spr.est$Year==2026,c(2:3)] <- c(K$Yspr, K$var.Yspr.corrected)
-
-SMB.spr.est
-
-#make dataframe for all of SMB Commercial (must match recruit dataframe)
-SMB.spr.est$method <- "spr"
-SMB.spr.est$NH <- 117875.8905
-SMB.spr.est$Area <- "SMB"
-SMB.spr.est$Age <- "Comm"
-names(SMB.spr.est) <- c("Year", "Mean.nums", "var.y", "method", "NH", "Area", "Age")
-
-#combine simple and spr estimates
-#SPA3.SMB.Comm <- rbind(SPA3.SMB.Comm.simple[SPA3.SMB.Comm.simple$Year<2007,], SMB.spr.est[SMB.spr.est$Year>=2007&SMB.spr.est$Year<=2019,],SPA3.SMB.Comm.simple[SPA3.SMB.Comm.simple$Year==2020,], SMB.spr.est[SMB.spr.est$Year>=2021,])
-SPA3.SMB.Comm <- rbind(SPA3.SMB.Comm.simple[SPA3.SMB.Comm.simple$Year<2007,], SMB.spr.est)
-
-#in 2020 had no survey to linear interpolation from SPR estimate (note very different result from simple estimate)
-approx(SPA3.SMB.Comm$Year, SPA3.SMB.Comm$Mean.nums, xout=2020) #  53.25464
-SPA3.SMB.Comm[SPA3.SMB.Comm$Year==2020,c(2,3)]<-c(53.25464, 299.18281) #assume var from 2019
-
-SPA3.SMB.Comm$cv <- sqrt(SPA3.SMB.Comm$var.y)/SPA3.SMB.Comm$Mean.nums
-SPA3.SMB.Comm$Pop <- SPA3.SMB.Comm$Mean.nums*SPA3.SMB.Comm$NH
-SPA3.SMB.Comm
-
-#combine Recruit and Commercial dataframes for SMB
-SPA3.SMB.Numbers <- rbind(SPA3.SMB.Rec, SPA3.SMB.Comm)
+SPA3.SMB.Numbers <- SPA3.SMB.PreRec
 SPA3.SMB.Numbers
 
 ####
 # ---- Inside VMS Strata ----
 ####
 
-# Recruit (65-79 mm)
+# Pre-Recruit (< 65 mm)
 
-#use simple mean for recruit, only TOW_TYPE_ID==1
+#use simple mean for Pre-recruit, only TOW_TYPE_ID==1
 
 years <- 1991:surveyyear
 X <- length(years)
 
 #simple means
-SPA3.Inner.Rec.simple <- data.frame(Year=years, Mean.nums=rep(NA,X), var.y=rep(NA,X), method=rep("simple",X), NH=rep(197553.4308, X), Area=rep("InVMS", X), Age=rep("Recruit",X))
-for(i in 1:length(SPA3.Inner.Rec.simple$Year)){
+SPA3.Inner.PreRec.simple <- data.frame(Year=years, Mean.nums=rep(NA,X), var.y=rep(NA,X), method=rep("simple",X), NH=rep(197553.4308, X), Area=rep("InVMS", X), Age=rep("Pre-Recruit",X))
+for(i in 1:length(SPA3.Inner.PreRec.simple$Year)){
   temp.data <- BIlivefreq.dat[BIlivefreq.dat$YEAR==1990+i,]
-	SPA3.Inner.Rec.simple[i,2] <- mean(apply(temp.data[temp.data$STRATA_ID==99 & temp.data$TOW_TYPE_ID==1, 24:26],1,sum))
-	SPA3.Inner.Rec.simple[i,3] <- var(apply(temp.data[temp.data$STRATA_ID==99 & temp.data$TOW_TYPE_ID==1, 24:26],1,sum))
+	SPA3.Inner.PreRec.simple[i,2] <- mean(apply(temp.data[temp.data$STRATA_ID==99 & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
+	SPA3.Inner.PreRec.simple[i,3] <- var(apply(temp.data[temp.data$STRATA_ID==99 & temp.data$TOW_TYPE_ID==1, 11:23],1,sum))
 }
-SPA3.Inner.Rec.simple
+SPA3.Inner.PreRec.simple
 #in 2020 had no survey to linear interpolation from SPR estimate (note very different result from simple estimate)
-approx(SPA3.Inner.Rec.simple$Year, SPA3.Inner.Rec.simple$Mean.nums, xout=2020) #  4.213636
-SPA3.Inner.Rec.simple[SPA3.Inner.Rec.simple$Year==2020,c(2,3)]<-c(4.213636, 4.812061e+01) #assume var from 2019
+approx(SPA3.Inner.PreRec.simple$Year, SPA3.Inner.PreRec.simple$Mean.nums, xout=2020) #  22.45795
+SPA3.Inner.PreRec.simple[SPA3.Inner.PreRec.simple$Year==2020,c(2,3)]<-c(22.45795, 2250.687) #assume var from 2019
 
-SPA3.Inner.Rec.simple
+SPA3.Inner.PreRec.simple
 
 # RECRUIT SPR
 

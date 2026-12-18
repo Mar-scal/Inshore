@@ -78,7 +78,7 @@ area <- 6  #this would be the SPA, for entries options are to use: 1A, 1B, 3, 4,
 
 
 # Set the value for catch next year, assume same catch removals as current year, this is used in SSModel.plot.median() after the model runs; note no interim used for SPA 6 fishery 
-catch.next.year <- 71 #0.55*129.29 = 
+catch.next.year <- 71 #0.54*132 = 71.28
 
 #reference points - **NEW BIOMASS ref pts for SPA 6**
 #Set reference points 
@@ -157,7 +157,7 @@ CreateExcelModelFile(direct = direct,
 
 # Let's be consistent with our MCMC!
 niter = 400000
-nchains = 4 #3
+nchains = 3 #3
 nburnin = 200000
 nthin = 10
 
@@ -168,7 +168,7 @@ parm = c("B","R","q","K","P","sigma","S","m","kappa.tau","r", "Fmort","mu","Irep
 
 # Read in the data...  Note that in 2018 SPA6 is the one area which wasn't updated with the new _R Data file system as some work remains to get 
 # all the data organized
-raw.dat <- read.xlsx(paste0(direct,"/",assessmentyear, "/Assessment/Data/Model/SPA",area,"/SPA6_ModelData_R_2026-09-16.xlsx"),sheet = "AlignedForModel",
+raw.dat <- read.xlsx(paste0(direct,"/",assessmentyear, "/Assessment/Data/Model/SPA",area,"/SPA6_ModelData_R_2026-10-19.xlsx"),sheet = "AlignedForModel",
                      cols=1:13)
 str(raw.dat)
 raw.dat$C <- as.numeric(raw.dat$C)
@@ -201,7 +201,7 @@ BoFSPA6.priors <- BoFSPA4.priors
 
 #Test with RJAGS
 Spa6.model <- SSModel(SPA6.dat,BoFSPA6.priors,SPA6.inits(NY),model.file=BoFmodel,Years=yrs, parms = parm,
-                      nchains=4,niter=400000,nburnin=200000,nthin=10) #,debug=T
+                      nchains=3,niter=400000,nburnin=200000,nthin=10) #,debug=T
 
 #Spa6.model <- SSModel(SPA6.dat,BoFSPA6.priors,SPA6.inits(NY),model.file=BoFmodel,Years=yrs, parms = parm,
                      #nchains=nchains,niter=niter,nburnin=nburnin,nthin=nthin,debug=T) #increased inter and used higher thin to combat autocorrelation (as evidenced by low n.eff)
@@ -218,7 +218,7 @@ save(list = paste0("Spa6.", max(yrs)), file=paste0(direct,"/",assessmentyear, "/
 
 # This just saves you wasting time copy/pasting an updated name everywhere below.
 mod.res <- Spa6.model
-#mod.res <- Spa6.2025
+#mod.res <- Spa6.2026
 
 
 #This gives a print to screen of model results and allows you to save it
@@ -460,7 +460,7 @@ write.csv(pred.1yr.boxplot$B.next, paste0(direct,"/",assessmentyear,"/Assessment
 
 
 #decision table with reference points 
-decision  <- predict (mod.res, Catch=c(seq(0, 135, 9)), g.parm=mod.res$data$g[mod.res$data$NY],gr.parm=mod.res$data$gR[mod.res$data$NY]) 
+decision  <- predict (mod.res, Catch=c(seq(0, 100, 5)), g.parm=mod.res$data$g[mod.res$data$NY],gr.parm=mod.res$data$gR[mod.res$data$NY]) 
 decision.table <- SSModel_predict_summary_median(decision, LRP=LRP, USR=USR, RRP=0.18)
 decision.table
 
@@ -497,10 +497,25 @@ prob.above.USR
 prob.above.LRP <- sum(B.dat.current.year > LRP)/length(B.dat.current.year)
 prob.above.LRP
 
+prob.below.LRP <- sum(B.dat.current.year < LRP)/length(B.dat.current.year)
+prob.below.LRP
+
+#Prob in cautious zone is P.above.LRP MINUS P.above.USR
+prob.in.cautious <- prob.above.LRP - prob.above.USR
+prob.in.cautious
+
+#total dist to check is Prob in Cautious + prob.above.USR + prob.below.LRP should equal 1 or very close to (i.e. 0.99999) thus below should be TRUE
+# IF NOT TRUE WE HAVE A PROBLEM!!!!! 
+(prob.in.cautious + prob.above.USR + prob.below.LRP) > 0.999999
+
+if((prob.in.cautious + prob.above.USR + prob.below.LRP) > 0.999999) print(paste("Great! Continue to save out the outputs")) 
+if((prob.in.cautious + prob.above.USR + prob.below.LRP) < 0.999999) print(paste("Hold up, something is not adding up. Check again!")) 
+
+
 #Save out key results and diagnostics -- use this workspace to source for .Rmd Update doc (Note can easily take 5 mins or so to save out)
 #Objects saved out: LRP, USR, catch.next.year, min.neff, Rhat, temp, summ.Spa1A, decision, decision.table,  prob.above.USR, prob.above.LRP
 tt <- Sys.time()
-save(LRP, USR, catch.next.year, min.neff, Rhat, temp, stats.output, summ.Spa6, decision, decision.table, prob.above.USR, prob.above.LRP, 
+save(LRP, USR, catch.next.year, min.neff, Rhat, temp, stats.output, summ.Spa6, decision, decision.table, prob.above.USR, prob.above.LRP, prob.below.LRP, prob.in.cautious,
      file=paste0(direct,"/",assessmentyear,"/Assessment/Data/Model/SPA",area,"/Model_results_and_diagnostics_",max(yrs),"_",area,".RData"))
 tt - Sys.time()
 
@@ -561,6 +576,6 @@ I.N.plot <- ggplot(data = raw.dat, aes (x = YearSurvey)) +
   xlab("Year")
 I.N.plot
 
-png(paste0(direct,"/",assessmentyear,"/Assessment/Figures/Model/SPA6/SPA4_population_number_index",surveyyear,".png"), type="cairo", width=20, height=15, units = "cm", res=300)
+png(paste0(direct,"/",assessmentyear,"/Assessment/Figures/Model/SPA6/SPA6_population_number_index",surveyyear,".png"), type="cairo", width=20, height=15, units = "cm", res=300)
 I.N.plot
 dev.off() 

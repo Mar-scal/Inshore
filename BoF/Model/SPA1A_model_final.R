@@ -131,7 +131,7 @@ CreateExcelModelFile(direct = direct,
 
 # Let's be consistent with our MCMC year over year unless there is a need to change it...
 niter = 250000 # default = 100000
-nchains = 5    # default =3  #Had to change to get > 400 min.neff
+nchains = 3    # default =3  
 nburnin = 50000  # default = 50000
 nthin = 10       # default = 10
 
@@ -140,7 +140,7 @@ parm = c("B","R","q","K","P","sigma","S","m","kappa.tau","r", "Fmort","mu","Irep
 #parm = c("B","R","q","K","P","sigma","S","m","kappa.tau","r", "Fmort","mu","Irep","IRrep")
 
 # Bring in the data, you will need to update this with the latest numbers!
-raw.dat <- read.xlsx(paste0(direct,"/",assessmentyear,"/Assessment/Data/Model/SPA",area,"/SPA1A_ModelData_R_2026-09-11.xlsx"),sheet = "AlignedForModel",cols=1:13)
+raw.dat <- read.xlsx(paste0(direct,"/",assessmentyear,"/Assessment/Data/Model/SPA",area,"/SPA1A_ModelData_R_2026-10-16.xlsx"),sheet = "AlignedForModel",cols=1:13)
 
 str(raw.dat)
 raw.dat$C <- as.numeric(raw.dat$C)
@@ -178,8 +178,7 @@ SPA1A.inits <- function(NY)
 # ---- Run the model ----
 
 Spa1A.model <- SSModel(SPA1A.dat,BoFSPA4.priors,SPA1A.inits(NY),model.file=BoFmodel,Years=yrs, parms = parm,
-                       nchains=5,niter=250000,nburnin=50000,nthin=10) #,debug=T, Have to hardcode these parameters, for parallel processing to work.
-#increased nchains from 3 to 4.
+                       nchains=3,niter=250000,nburnin=50000,nthin=10) #,debug=T, Have to hardcode these parameters, for parallel processing to work.
 
 #Spa1A.model <- SSModel(SPA1A.dat,BoFSPA4.priors,SPA1A.inits(NY),model.file=BoFmodel,Years=yrs, parms = parm,
                    # nchains=nchains,niter=niter,nburnin=nburnin,nthin=nthin,debug=T)
@@ -448,7 +447,7 @@ write.csv(pred.1yr.boxplot$B.next, paste0(direct,"/",assessmentyear,"/Assessment
 
 # --- Decision Tables ----
 #Finally here we have the decision table.  This plots the decision table for all catch rates between 0 and 500 increments of 10 tonnes of catch (seq(0,500,10)).
-decision <- predict(mod.res, Catch=c(seq(0,275,25)), g.parm=mod.res$data$g[mod.res$data$NY],gr.parm=mod.res$data$gR[mod.res$data$NY])
+decision <- predict(mod.res, Catch=c(seq(0,200,15)), g.parm=mod.res$data$g[mod.res$data$NY],gr.parm=mod.res$data$gR[mod.res$data$NY])
 decision.table <- SSModel_predict_summary_median(decision, LRP=LRP, USR=USR, RRP=0.15)
 decision.table
 
@@ -479,10 +478,24 @@ prob.above.USR
 prob.above.LRP <- sum(B.dat.current.year > LRP)/length(B.dat.current.year)
 prob.above.LRP
 
+prob.below.LRP <- sum(B.dat.current.year < LRP)/length(B.dat.current.year)
+prob.below.LRP
+
+#Prob in cautious zone is P.above.LRP MINUS P.above.USR
+prob.in.cautious <- prob.above.LRP - prob.above.USR
+prob.in.cautious
+
+#total dist to check is Prob in Cautious + prob.above.USR + prob.below.LRP should equal 1 or very close to (i.e. 0.99999) thus below should be TRUE
+# IF NOT TRUE WE HAVE A PROBLEM!!!!! 
+(prob.in.cautious + prob.above.USR + prob.below.LRP) > 0.999999
+
+if((prob.in.cautious + prob.above.USR + prob.below.LRP) > 0.999999) print(paste("Great! Continue to save out the outputs")) 
+if((prob.in.cautious + prob.above.USR + prob.below.LRP) < 0.999999) print(paste("Hold up, something is not adding up. Check again!")) 
+
 #Save out key results and diagnostics -- use this workspace to source for .Rmd Update doc (Note can easily take 5 mins or so to save out)
 #Objects saved out: LRP, USR, catch.next.year, min.neff, Rhat, temp, summ.Spa1A, decision, decision.table,  prob.above.USR, prob.above.LRP
 tt <- Sys.time()
-save(LRP, USR, catch.next.year, min.neff, Rhat, temp, stats.output, summ.Spa1A, decision, decision.table,  prob.above.USR, prob.above.LRP,
+save(LRP, USR, catch.next.year, min.neff, Rhat, temp, stats.output, summ.Spa1A, decision, decision.table,  prob.above.USR, prob.above.LRP, prob.below.LRP, prob.in.cautious,
      file=paste0(direct,"/",assessmentyear,"/Assessment/Data/Model/SPA",area,"/Model_results_and_diagnostics_",max(yrs),"_",area,".RData"))
 tt - Sys.time()
 

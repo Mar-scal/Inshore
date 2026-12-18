@@ -6,6 +6,9 @@
 ###
 ###
 ###    Rehauled July 2020 J.Sameoto
+
+# !!!! NOTE: RUN THE SPA1A_NUMBERSWEIGHTPERTOW.R SCRIPT BEFORE RUNNING THIS SCRIPT !!!!!
+
 ###........................................###
 
 options(stringsAsFactors = FALSE)
@@ -31,6 +34,7 @@ assessmentyear <- 2026 #year in which you are conducting the survey
 area <- "1A1B4and5"  #SPA assessing recall SPA 1A, 1B, and 4 are grouped; options: "1A1B4and5", "3", "6" 
 path.directory <- "Y:/Inshore/Assessment/BoF/"
 #path.directory <- "Y:/Inshore/BoF/"
+live.index <- read.csv(paste0("Y:/Inshore/Assessment/BoF/",surveyyear,"/Assessment/Data/SurveyIndices/SPA1A1B4and5/SPA1A.Index.Numbers.",surveyyear,".csv"))
 
 ###
 # read in shell height and meat weight data from database
@@ -279,6 +283,59 @@ png(paste0(path.directory,assessmentyear,"/Assessment/Figures/SPA1A_ClapperNumbe
 
 plot_grid(SPA1A.ClapNumbers.per.tow.plot, SPA1A.ClapNumbers.per.tow.plot.recent, 
            nrow = 2, label_x = 0.15, label_y = 0.95)
+dev.off() 
+
+####
+###
+### ----  Plot Clapper proportion (Clappers/(live + Clappers)) per tow by area ----
+###
+####
+
+#Set up data:
+head(live.index)
+live.index <- live.index %>% 
+  rename(Mean.nums.live = Mean.nums)
+head(SPA1A.Clappers)
+SPA1A.Clappers.prop <- SPA1A.Clappers %>%
+  rename(Mean.nums.dead = Mean.nums)
+
+
+SPA1A.Clappers.prop <- left_join(SPA1A.Clappers.prop, live.index, by = c("Year", "Area", "Age")) %>% 
+  rename(Pop.dead = Pop.x, method.dead = method.x) %>% 
+  rename(Pop.live = Pop.y, method.live = method.y)
+head(SPA1A.Clappers.prop)
+
+SPA1A.Clappers.prop <- SPA1A.Clappers.prop %>% 
+  mutate(Clapper.prop = Mean.nums.dead/(Mean.nums.dead + Mean.nums.live))
+
+
+data <- SPA1A.Clappers.prop
+data$Size <- data$Age 
+data$Clapper.prop[data$Year==2020] <- NA #since don't want 2020 to plot in figures 
+
+SPA1A.Clapprop.per.tow.plot <- ggplot(data = data, aes(x=Year, y=Clapper.prop, col=Size, pch = Size)) +
+  geom_point() + geom_line(aes(linetype = Size)) + facet_wrap(~Area) + 
+  theme_bw() + 
+  ylab("Survey Clapper proportion") + xlab("Year") + 
+  theme(legend.position = c(0.9, 0.8)) + 
+  scale_linetype_manual(values=c("solid", "dotted"))+
+  scale_color_manual(values=c('black','red'))
+SPA1A.Clapprop.per.tow.plot
+
+SPA1A.Clapprop.per.tow.plot.recent <- ggplot(data = data[data$Year>=2005,], aes(x=Year, y=Clapper.prop, col=Size, pch = Size)) +
+  geom_point() + geom_line(aes(linetype = Size)) + facet_wrap(~Area) +
+  theme_bw() + 
+  ylab("Survey Clapper proportion") + xlab("Year") + 
+  theme(legend.position = c(0.9, 0.8)) + 
+  scale_linetype_manual(values=c("solid", "dotted"))+
+  scale_color_manual(values=c('black','red'))
+SPA1A.Clapprop.per.tow.plot.recent
+
+
+png(paste0(path.directory,assessmentyear,"/Assessment/Figures/SPA1A_ClapperProportion",surveyyear,".png"), type="cairo", width=35, height=25, units = "cm", res=300)
+
+plot_grid(SPA1A.Clapprop.per.tow.plot, SPA1A.Clapprop.per.tow.plot.recent, 
+          nrow = 2, label_x = 0.15, label_y = 0.95)
 dev.off() 
 
 

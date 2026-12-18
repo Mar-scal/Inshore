@@ -43,6 +43,8 @@ assessmentyear <- 2026 #year in which you are conducting the survey
 area <- "1A1B4and5"  #SPA assessing recall SPA 1A, 1B, and 4 are grouped; options: "1A1B4and5", "3", "6" 
 path.directory <- "Y:/Inshore/Assessment/BoF/"
 #path.directory <- "Y:/Inshore/BoF/"
+live.index <- read.csv(paste0("Y:/Inshore/Assessment/BoF/",surveyyear,"/Assessment/Data/SurveyIndices/SPA1A1B4and5/SPA1B.Index.Numbers.",surveyyear,".csv"))
+
 
 ###
 # read in shell height and meat weight data from database
@@ -684,6 +686,47 @@ SPA1B.ClapNumbers.per.tow.plot
 
 png(paste0(path.directory,assessmentyear,"/Assessment/Figures/SPA1B_ClapperNumberPerTow_byStrata",surveyyear,".png"), type="cairo", width=35, height=25, units = "cm", res=300)
 SPA1B.ClapNumbers.per.tow.plot
+dev.off() 
+
+####
+###
+### ----  Plot Clapper proportion (Clappers/(live + Clappers)) per tow by area ----
+###
+####
+
+#Set up data:
+head(live.index)
+live.index <- live.index %>% 
+  dplyr::rename(Mean.nums.live = Mean.nums)
+head(SPA1B.ClapNumbers)
+SPA1B.Clappers.prop <- SPA1B.ClapNumbers %>%
+  dplyr::rename(Mean.nums.dead = Mean.nums)
+
+
+SPA1B.Clappers.prop <- left_join(SPA1B.Clappers.prop, live.index, by = c("Year", "Area", "Age")) %>% 
+  dplyr::rename(Pop.dead = Pop.x, method.dead = method.x) %>% 
+  dplyr::rename(Pop.live = Pop.y, method.live = method.y)
+head(SPA1B.Clappers.prop)
+
+SPA1B.Clappers.prop <- SPA1B.Clappers.prop %>% 
+  mutate(Clapper.prop = Mean.nums.dead/(Mean.nums.dead + Mean.nums.live))
+
+
+data <- SPA1B.Clappers.prop
+data$Size <- data$Age 
+data$Clapper.prop[data$Year==2020] <- NA #since don't want 2020 to plot in figures 
+
+SPA1B.Clapprop.plot <- ggplot(data = data, aes(x=Year, y=Clapper.prop, col=Size, pch = Size)) +
+  geom_point() + geom_line(aes(linetype = Size)) + facet_wrap(~Area) + 
+  theme_bw() + 
+  ylab("Survey Clapper proportion") + xlab("Year") + 
+  theme(legend.position = c(0.9, 0.8)) + 
+  scale_linetype_manual(values=c("solid", "dotted"))+
+  scale_color_manual(values=c('black','red'))
+SPA1B.Clapprop.plot
+
+png(paste0(path.directory,assessmentyear,"/Assessment/Figures/SPA1B_ClapperProportion_byStrata",surveyyear,".png"), type="cairo", width=35, height=25, units = "cm", res=300)
+SPA1B.Clapprop.plot
 dev.off() 
 
 

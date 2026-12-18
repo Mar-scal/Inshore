@@ -13,7 +13,7 @@ library(gridtext)
 #install.packages("xfun")
 library(xfun)
 
-assessmentyear <- 2025
+assessmentyear <- 2026
 
 direct <- "Y:/Inshore/Assessment/BoF/"
 
@@ -470,26 +470,26 @@ ggsave(file=paste0(direct,assessmentyear,"/Assessment/Figures/ConditionNumberWei
 
 ##### change in condition as percent #####
 
-YR <- 2025
+YR <- 2026
 
 ## 1A
 con.yr.t <- condition.1A[condition.1A$YEAR == YR,]
 con.yr.tminus1 <- condition.1A[condition.1A$YEAR == YR-1,]
 ((con.yr.tminus1$CONDITION - con.yr.t$CONDITION) / (con.yr.tminus1$CONDITION))*100
-#11.82144
+# -5.6974
 
 
 ## 1B
 con.yr.t <- condition.1B[condition.1B$YEAR == YR,]
 con.yr.tminus1 <- condition.1B[condition.1B$YEAR == YR-1,]
 ((con.yr.tminus1$CONDITION - con.yr.t$CONDITION) / (con.yr.tminus1$CONDITION))*100
-# 6.575124
+#  -12.9719
 
 ## 3 
 con.yr.t <- condition.3[condition.3$YEAR == YR,]
 con.yr.tminus1 <- condition.3[condition.3$YEAR == YR-1,]
 ((con.yr.tminus1$CONDITION - con.yr.t$CONDITION) / (con.yr.tminus1$CONDITION))*100
-# 4.288165
+# -1.154918
 
 ## 4 
 con.yr.t <- condition.4[condition.4$YEAR == YR,]
@@ -510,38 +510,38 @@ con.yr.tminus1 <- condition.6[condition.6$YEAR == YR-1,]
 
 ##### change in biomass index as percent #####
 
-YR <- 2025
+YR <- 2026
 
 ## 1A
 B.yr.t <- all.dat.1A[all.dat.1A$YEAR == YR,]
 B.yr.tminus1 <- all.dat.1A[all.dat.1A$YEAR == YR-1,]
 ((B.yr.tminus1$Biomass - B.yr.t$Biomass) / (B.yr.tminus1$Biomass))*100
-# 23.64881
+# 41.97944
 
 
 ## 1B
 B.yr.t <- all.dat.1B[all.dat.1B$YEAR == YR,]
 B.yr.tminus1 <- all.dat.1B[all.dat.1B$YEAR == YR-1,]
 ((B.yr.tminus1$Biomass - B.yr.t$Biomass) / (B.yr.tminus1$Biomass))*100
-#  15.80261
+#  37.61702
 
 ## 3 
 B.yr.t <- all.dat.3[all.dat.3$YEAR == YR,]
 B.yr.tminus1 <- all.dat.3[all.dat.3$YEAR == YR-1,]
 ((B.yr.tminus1$Biomass - B.yr.t$Biomass) / (B.yr.tminus1$Biomass))*100
-#  33.81979
+#  5.544724
 
 ## 4 
 B.yr.t <- all.dat.4[all.dat.4$YEAR == YR,]
 B.yr.tminus1 <- all.dat.4[all.dat.4$YEAR == YR-1,]
 ((B.yr.tminus1$Biomass - B.yr.t$Biomass) / (B.yr.tminus1$Biomass))*100
-# 38.78101
+# 28.54836
 
 ## 6 
 B.yr.t <- all.dat.6[all.dat.6$YEAR == YR,]
 B.yr.tminus1 <- all.dat.6[all.dat.6$YEAR == YR-1,]
 ((B.yr.tminus1$Biomass - B.yr.t$Biomass) / (B.yr.tminus1$Biomass))*100
-#45.93264
+#31.30096
 
 # range in biomass index: 15 - 46%
 
@@ -553,7 +553,7 @@ setwd(paste0("Y:/Inshore/Assessment/BoF/",assessment.year,"/Assessment/Data/Mode
 #setwd("Y:/Inshore/BoF/2024/Assessment/Data/Model/")
 
 #current/most recent year 
-YR <- 2024
+YR <- 2026
 
 B.1A <- read.csv(paste0("SPA1A/summary stats_1A_",YR,".csv"))
 B.1B <- read.csv(paste0("SPA1B/summary stats_1B_",YR,".csv"))
@@ -570,7 +570,7 @@ yr.t
 yr.tminus1 <-  B.1A[,3]
 yr.tminus1
 ((yr.tminus1 - yr.t) / (yr.tminus1))*100
-# 44.45334
+# 40.8748
 
 ## 1B
 B.1B <- B.1B[B.1B$description  == "comm.biomass",]
@@ -579,7 +579,7 @@ yr.t
 yr.tminus1 <-  B.1B[,3]
 yr.tminus1
 ((yr.tminus1 - yr.t) / (yr.tminus1))*100
-#42.00945
+#31.74835
 
 
 ## 3 
@@ -589,7 +589,7 @@ yr.t
 yr.tminus1 <-  B.3[,3]
 yr.tminus1
 ((yr.tminus1 - yr.t) / (yr.tminus1))*100
-#32.62144
+#10.49716
 
 
 ## 4 
@@ -599,7 +599,7 @@ yr.t
 yr.tminus1 <-  B.4[,3]
 yr.tminus1
 ((yr.tminus1 - yr.t) / (yr.tminus1))*100
-#41.86935
+#28.51534
 
 
 ## 6 
@@ -609,9 +609,45 @@ yr.t
 yr.tminus1 <-  B.6[,3]
 yr.tminus1
 ((yr.tminus1 - yr.t) / (yr.tminus1))*100
-#32.60546
+#30.60404
 
 
 # range in modelled biomass: 33 - 44%
 
+##### change in abundance index as percent #####
+
+YR <- 2026
+
+## 1A
+abun.yr.t <- numbers.1A[numbers.1A$Year == YR,]
+abun.yr.tminus1 <- numbers.1A[numbers.1A$Year == YR-1,]
+((abun.yr.tminus1$N - abun.yr.t$N) / (abun.yr.tminus1$N))*100
+# 38% decline
+
+
+## 1B
+abun.yr.t <- numbers.1B[numbers.1B$Year == YR,]
+abun.yr.tminus1 <- numbers.1B[numbers.1B$Year == YR-1,]
+((abun.yr.tminus1$N - abun.yr.t$N) / (abun.yr.tminus1$N))*100
+# 25% decline
+
+## 3 
+abun.yr.t <- numbers.3[numbers.3$Year == YR,]
+abun.yr.tminus1 <- numbers.3[numbers.3$Year == YR-1,]
+((abun.yr.tminus1$N - abun.yr.t$N) / (abun.yr.tminus1$N))*100
+# 2% decline
+
+## 4 
+abun.yr.t <- numbers.4[numbers.4$Year == YR,]
+abun.yr.tminus1 <- numbers.4[numbers.4$Year == YR-1,]
+((abun.yr.tminus1$Mean.nums - abun.yr.t$Mean.nums) / (abun.yr.tminus1$Mean.nums))*100
+# 27% decline
+
+## 6 
+abun.yr.t <- numbers.6[numbers.6$Year == YR,]
+abun.yr.tminus1 <- numbers.6[numbers.6$Year == YR-1,]
+((abun.yr.tminus1$Mean.nums - abun.yr.t$Mean.nums) / (abun.yr.tminus1$Mean.nums))*100
+#23%
+
+# range in biomass index: 15 - 46%
 

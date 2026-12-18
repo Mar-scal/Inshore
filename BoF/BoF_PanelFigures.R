@@ -24,8 +24,22 @@ showtext_auto()
 #require(rosettafish) || stop("Install the rosettafish package please: remotes::install_github('freyakeyser/rosettafish')")
 #require(RCurl) || stop("Install the RCurl package please: install.packages('RCurl')")
 #rosetta_terms_SABHU <- read.csv("https://raw.githubusercontent.com/mar-scal/rosetta_shell/master/terms.csv", fileEncoding = "UTF-8")
-source("Y:/Inshore/Assessment/BoF/Assessment_fns/convert.dd.dddd.r")
-#source("Y:/Inshore/BoF/Assessment_fns/convert.dd.dddd.r")
+
+#### Import Mar-scal functions 
+funcs <- c(#"https://raw.githubusercontent.com/Mar-scal/Assessment_fns/master/Maps/pectinid_projector_sf.R",
+  "https://raw.githubusercontent.com/Mar-scal/Assessment_fns/master/Survey_and_OSAC/convert.dd.dddd.r"
+  #"https://raw.githubusercontent.com/Mar-scal/Inshore/master/contour.gen.r"
+) 
+
+dir <- getwd()
+for(fun in funcs) 
+{
+  temp <- dir
+  download.file(fun,destfile = basename(fun))
+  source(paste0(dir,"/",basename(fun)))
+  file.remove(paste0(dir,"/",basename(fun)))
+}
+
 
 # Everything you should review/may need to change or update is listed between this point and "Summary Data:"
 
@@ -33,9 +47,9 @@ source("Y:/Inshore/Assessment/BoF/Assessment_fns/convert.dd.dddd.r")
 cred.lim = 0.05
 # there's a lot of 'year' objects... maintaining them for compatability with old codes
 # (THEY SHOULD ALWAYS BE THE SAME YEAR)
-year <- 2025 # similar to fishing/assessment year but used in setting up directories - could be swapped out at some point,
-fishingyear <- 2025 # most recent year of commercial fishing data to be used (e.g. if fishing season is 2019/2020, use 2020)
-assessmentyear <- 2025 # year of model data to use
+year <- 2026 # similar to fishing/assessment year but used in setting up directories - could be swapped out at some point,
+fishingyear <- 2026 # most recent year of commercial fishing data to be used (e.g. if fishing season is 2019/2020, use 2020)
+assessmentyear <- 2026 # year of model data to use
 
 # Sources
 direct <- paste0("Y:/Inshore/Assessment/BoF/")
@@ -251,7 +265,7 @@ e.m.plot <- ggplot() +
   geom_point(aes(x=Years[-1]-1, y=mu$median), col="black", size=1) +
   #styling
   scale_color_manual(name="",values=c("black"))+
-  labs(y = "Exploitation (proportional rate)", x = "") +
+  labs(y = "Exploitation (proportional)", x = "") +
   coord_cartesian(xlim=c(min(Years)-1, max(Years+2)), ylim=c(0,0.6))+
   scale_x_continuous(breaks=x_years[[area]]$breaks,
                      # (hello future modelers!) Need to adjust labels once we get to 2030. In 2030 add [,2030].
@@ -306,14 +320,17 @@ showtext_auto(TRUE)
 ## Panel 2 ####################################################################################################################
 ########## Natural Mortality ##################################################################################################
 m.ltm <- median(m.prop$median[-length(m.prop$median)])
+m.5ym <- mean(tail(m.prop$median,5))
+
 m.plot <- ggplot() +
   # nat mort (prop): m.prop
   geom_ribbon(aes(ymin=m.prop$`2.5%`,ymax=m.prop$`97.5%`,x=Years.ribbon), alpha=0.12,fill="black") +
   geom_hline(aes(yintercept=m.ltm,col="LTM"), lty="dashed", alpha=0.7)+ # RR
+  geom_segment(aes(x = max(Years)-4, xend = max(Years), y = m.5ym, yend = m.5ym, col="5 Year Average"), linetype="solid")+
   geom_line(aes(x=Years, y=m.prop$median), col="black", linewidth = 0.4) +
   geom_point(aes(x=Years, y=m.prop$median), col="black", size=1) +
   #styling
-  scale_color_manual(name="",values=c("grey20"))+
+  scale_color_manual(name="",values=c("blue","grey20"))+
   labs(y = "Natural mortality (proportional rate)", x = "") +
   coord_cartesian(xlim=c(min(Years)-1, max(Years+2)), ylim=c(0,1.0))+
   scale_x_continuous(breaks=x_years[[area]]$breaks,
@@ -322,7 +339,7 @@ m.plot <- ggplot() +
                      expand = c(0, 0), limits = c(0, NA)) +
   scale_y_continuous(expand = c(0, 0), limits = c(0, NA))+
   #annotate("text",x = Inf, y = Inf,label = "(C)",hjust = 1.5, vjust = 1.5, size = 5)+
-  theme(legend.position = c(0.15,0.925),
+  theme(legend.position = c(0.22,0.925),
         legend.background = element_blank(),
         legend.key.width = unit(0.7, "cm"),
         axis.title.x = element_blank(),
